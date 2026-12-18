@@ -1,8 +1,8 @@
-# MarkReader
+# ReaMD
 
 轻量、美观、零干扰的 iOS Markdown 阅读器。纯原生 SwiftUI，**零第三方依赖**。
 
-> 📱 App Store 搜索「MarkReader - 极简 MD 阅读器」（上架审核中）
+> 📱 App Store 搜索「ReaMD」（上架审核中）— 名字 = Read + MD
 
 ![icon](store/icon-1024.png)
 

@@ -23,7 +23,7 @@ final class LibraryStore {
     private func seedSampleIfNeeded() {
         guard !UserDefaults.standard.bool(forKey: Self.seededKey) else { return }
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let url = docs.appendingPathComponent("欢迎使用 MarkReader.md")
+        let url = docs.appendingPathComponent("欢迎使用 ReaMD.md")
         try? SampleDocument.text.write(to: url, atomically: true, encoding: .utf8)
         add(url: url)
         UserDefaults.standard.set(true, forKey: Self.seededKey)

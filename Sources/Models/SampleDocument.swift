@@ -1,6 +1,6 @@
 enum SampleDocument {
     static let text = """
-    # 欢迎使用 MarkReader
+    # 欢迎使用 ReaMD
 
     一款**轻量、美观**的 Markdown 阅读器。用右上角 🎨 切换主题，底部滑杆调节字号。
 
@@ -22,7 +22,7 @@ enum SampleDocument {
 
     ```swift
     func greet() -> String {
-        "Hello, MarkReader!"
+        "Hello, ReaMD!"
     }
     ```
 

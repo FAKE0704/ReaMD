@@ -34,7 +34,7 @@ struct LibraryView: View {
                     }
                 }
             }
-            .navigationTitle("MarkReader")
+            .navigationTitle("ReaMD")
             .navigationDestination(for: MarkdownDocument.self) { doc in
                 ReaderView(document: doc)
             }

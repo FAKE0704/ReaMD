@@ -26,5 +26,5 @@ targets:
       properties:
         UILaunchScreen: {}
         UISupportsDocumentBrowser: true
-        CFBundleDisplayName: MarkReader
+        CFBundleDisplayName: ReaMD
         NSAppleMusicUsageDescription: ""
