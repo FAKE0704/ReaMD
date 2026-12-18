@@ -1,0 +1,22 @@
+MarkReader App License (source-available)
+
+Copyright (c) 2026 the MarkReader author.
+
+The SwiftUI application source code in this repository (everything outside
+Packages/MarkReaderCore, which is MIT-licensed — see LICENSE-CORE) is made
+publicly viewable for transparency, learning, and audit purposes.
+
+You MAY:
+- Read, learn from, and reference this code
+- Fork this repository and modify it for your own PERSONAL, NON-COMMERCIAL use
+
+You MAY NOT:
+- Redistribute modified or unmodified copies of the app code
+- Publish derivative applications to any app store
+- Use this code for commercial purposes
+
+Commercial licensing and the official App Store distribution remain the
+exclusive right of the author. For licensing inquiries: 1519811501@qq.com
+
+Note: Packages/MarkReaderCore is separately licensed under the MIT License
+(see LICENSE-CORE) and is exempt from all restrictions above.

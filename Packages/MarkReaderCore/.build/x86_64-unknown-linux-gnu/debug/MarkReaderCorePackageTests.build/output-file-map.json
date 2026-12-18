@@ -1,0 +1,11 @@
+{
+  "": {
+    "swift-dependencies": "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.build/master.swiftdeps"
+  },
+  "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.derived/runner.swift": {
+    "dependencies": "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.build/runner.d",
+    "object": "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.build/runner.swift.o",
+    "swiftmodule": "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.build/runner~partial.swiftmodule",
+    "swift-dependencies": "/home/user0704/Projects/MarkReader/Packages/MarkReaderCore/.build/x86_64-unknown-linux-gnu/debug/MarkReaderCorePackageTests.build/runner.swiftdeps"
+  }
+}
