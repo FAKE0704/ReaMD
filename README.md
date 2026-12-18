@@ -5,7 +5,7 @@
 > 📱 App Store 搜索「MarkReader - 极简 MD 阅读器」（上架审核中）
 
 ![icon](store/icon-1024.png)
-<!-- 公开镜像暂不含图标，见私有仓；此行发布时修正 -->
+
 
 ## 特性
 
