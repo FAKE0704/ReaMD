@@ -60,7 +60,8 @@ extension MarkdownBlock {
     }
 }
 
-/// 标题：字号按级别缩放，圆体加粗。上方的留白由外面的容器给。
+/// 标题：字号按级别缩放，加粗，字体跟正文同一族（12-22 用户定的：换字体连标题一起换）。
+/// 上方的留白由外面的容器给。
 private struct HeadingView: View {
     let level: Int
     let inlines: [InlineNode]
@@ -69,8 +70,8 @@ private struct HeadingView: View {
     private var size: CGFloat { style.headingSize(level) }
 
     var body: some View {
-        style.inline(inlines, fontSize: size, weight: .bold, design: .rounded)
-            .font(.system(size: size, weight: .bold, design: .rounded))
+        style.inline(inlines, fontSize: size, weight: .bold)
+            .font(style.fontSet.font(cjk: false, size: size, weight: .bold, italic: false))
             .foregroundStyle(style.theme.foreground)
     }
 }

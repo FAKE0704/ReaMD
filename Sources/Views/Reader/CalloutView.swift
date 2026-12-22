@@ -69,7 +69,7 @@ struct CalloutView: View {
             Image(systemName: look.icon)
                 .foregroundStyle(look.color)
             Text(callout.title ?? look.title)
-                .font(.system(size: style.fontSize, weight: .semibold))
+                .font(style.fontSet.font(cjk: false, size: style.fontSize, weight: .semibold, italic: false))
                 .foregroundStyle(Color.primary)
             Spacer()
             if isFoldable {

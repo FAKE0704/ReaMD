@@ -6,6 +6,8 @@ import SwiftUI
 struct ReaderStyle {
     let fontSize: CGFloat
     let theme: ReadingTheme
+    /// 正文（和标题，标题跟正文同一族）用的字体
+    var fontSet = ReaderFontSet.system
     /// 从库里找笔记、附件的办法；不在库里读的文档一样都没有
     var assets = ReaderAssets()
     /// 各块在阅读页里的位置，由阅读页持有；没有就不量
@@ -77,10 +79,10 @@ struct ReaderStyle {
     /// 搜索时命中的地方衬上底色（见 `highlight`）。
     /// - Parameter mathColor: 行内公式的颜色；不传用正文色。引用里、勾选的任务项里文字是次要色，公式要跟着换。
     func inline(_ nodes: [InlineNode], fontSize: CGFloat? = nil,
-                weight: Font.Weight = .regular, design: Font.Design = .default, mathColor: Color? = nil) -> Text {
+                weight: Font.Weight = .regular, mathColor: Color? = nil) -> Text {
         let images = InlineText.MathImageList()
         let attributed = InlineText.attributed(nodes, fontSize: fontSize ?? self.fontSize,
-                                               weight: weight, design: design, accent: theme.accent,
+                                               weight: weight, fonts: fontSet, accent: theme.accent,
                                                secondary: theme.secondary, wikilinks: assets.link,
                                                markdownLinks: assets.markdownLink, highlight: highlight, linkScope: linkScope,
                                                mathColor: mathColor ?? theme.foreground, images: images)

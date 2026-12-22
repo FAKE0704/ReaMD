@@ -5,14 +5,14 @@ import SwiftUI
 /// 软换行和行内 HTML 已由 Core 处理掉，这里不用管。
 enum InlineText {
     static func attributed(_ nodes: [InlineNode], fontSize: CGFloat, weight: Font.Weight = .regular,
-                           design: Font.Design = .default, accent: Color, secondary: Color = .secondary,
+                           fonts: ReaderFontSet = .system, accent: Color, secondary: Color = .secondary,
                            wikilinks: @escaping (String) -> VaultIndex.Link? = { _ in nil },
                            markdownLinks: @escaping (String) -> VaultIndex.LinkTarget? = { _ in nil },
                            highlight: String? = nil, linkScope: String? = nil, mathColor: Color = .primary,
                            images: MathImageList) -> AttributedString {
         var out = AttributedString()
         for node in nodes {
-            append(node, to: &out, fontSize: fontSize, design: design, accent: accent,
+            append(node, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                    traits: Traits(weight: weight, secondary: secondary, wikilinks: wikilinks, markdownLinks: markdownLinks,
                                   scope: linkScope, mathColor: mathColor, images: images))
         }
@@ -108,34 +108,34 @@ enum InlineText {
     }
 
     private static func append(_ node: InlineNode, to out: inout AttributedString,
-                               fontSize: CGFloat, design: Font.Design, accent: Color, traits: Traits) {
+                               fontSize: CGFloat, fonts: ReaderFontSet, accent: Color, traits: Traits) {
         switch node {
         case .text(let string):
             // 链接里的文字不再二次识别裸网址
             if traits.link == nil, !traits.dimmed, let pieces = linkify(string) {
                 for piece in pieces {
-                    append(piece, to: &out, fontSize: fontSize, design: design, accent: accent, traits: traits)
+                    append(piece, to: &out, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
                 }
             } else {
-                out += run(string, fontSize: fontSize, design: design, accent: accent, traits: traits)
+                out += run(string, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
             }
         case .lineBreak:
-            out += run("\n", fontSize: fontSize, design: design, accent: accent, traits: traits)
+            out += run("\n", fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         case .code(let code):
-            out += run(code, fontSize: fontSize - 1, design: .monospaced, accent: accent, traits: traits)
+            out += run(code, fontSize: fontSize - 1, fonts: fonts, accent: accent, traits: traits, mono: true)
         case .emphasis(let children):
             for child in children {
-                append(child, to: &out, fontSize: fontSize, design: design, accent: accent,
+                append(child, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                        traits: traits.with(\.italic, true))
             }
         case .strong(let children):
             for child in children {
-                append(child, to: &out, fontSize: fontSize, design: design, accent: accent,
+                append(child, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                        traits: traits.with(\.weight, .bold))
             }
         case .strikethrough(let children):
             for child in children {
-                append(child, to: &out, fontSize: fontSize, design: design, accent: accent,
+                append(child, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                        traits: traits.with(\.struck, true))
             }
         case .link(let destination, let children):
@@ -143,63 +143,63 @@ enum InlineText {
             // 网页、页内锚点、库里的附件照旧带着原来的地址；库里没有的置灰
             switch traits.markdownLinks(destination) {
             case .missing:
-                unresolved(children, to: &out, fontSize: fontSize, design: design, accent: accent, traits: traits)
+                unresolved(children, to: &out, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
             case .note:
-                write(children, to: &out, fontSize: fontSize, design: design, accent: accent,
+                write(children, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                       traits: traits.with(\.link, noteLink(destination, scope: traits.scope, after: out)))
             case .attachment, .elsewhere, .none:
                 // 目标拼不成 URL 的，当普通文字
-                write(children, to: &out, fontSize: fontSize, design: design, accent: accent,
+                write(children, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                       traits: URL(string: destination).map { traits.with(\.link, $0) } ?? traits)
             }
         case .wikilink(let target, let children):
-            wikilink(target: target, children: children, to: &out, fontSize: fontSize, design: design,
+            wikilink(target: target, children: children, to: &out, fontSize: fontSize, fonts: fonts,
                      accent: accent, traits: traits)
         case .image(_, let alt):
             // 图片在段落里单独排版；出现在标题、表格等位置时显示 alt
-            out += run(alt, fontSize: fontSize, design: design, accent: accent, traits: traits)
+            out += run(alt, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         case .embed(let target, _):
             // 嵌入在段落里展开；出现在标题、表格等位置时只显示名字
-            out += run(InlineNode.embedText(target), fontSize: fontSize, design: design, accent: accent, traits: traits)
+            out += run(InlineNode.embedText(target), fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         case .math(let latex, false):
             // 行内公式是画成图嵌进来的，跟着文字换行；画不出来（不该发生，解析时问过了）就照原文
             if let image = MathRenderer.inline(latex, fontSize: fontSize, color: UIColor(traits.mathColor)) {
                 traits.images.items.append(image)
                 out += AttributedString("\u{FFFC}")
             } else {
-                out += run("$\(latex)$", fontSize: fontSize, design: design, accent: accent, traits: traits)
+                out += run("$\(latex)$", fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
             }
         case .math(let latex, _):
             // 套在粗体、链接里的 `$$…$$` 跟着文字排，这儿只显示得出原文
-            out += run("$$\(latex)$$", fontSize: fontSize, design: design, accent: accent, traits: traits)
+            out += run("$$\(latex)$$", fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         }
     }
 
     /// 双链：库里找得到目标就是可以点的链接，找不到就置灰、不能点。
     /// 没写显示文字的，照目标显示。
     private static func wikilink(target: String, children: [InlineNode], to out: inout AttributedString,
-                                 fontSize: CGFloat, design: Font.Design, accent: Color, traits: Traits) {
+                                 fontSize: CGFloat, fonts: ReaderFontSet, accent: Color, traits: Traits) {
         let link = traits.wikilinks(target)
         let label: [InlineNode] = children.isEmpty ? [.text(link?.label ?? WikiTarget(target).label)] : children
         if link != nil {
-            write(label, to: &out, fontSize: fontSize, design: design, accent: accent,
+            write(label, to: &out, fontSize: fontSize, fonts: fonts, accent: accent,
                   traits: traits.with(\.link, noteLink(target, scope: traits.scope, after: out)))
         } else {
-            unresolved(label, to: &out, fontSize: fontSize, design: design, accent: accent, traits: traits)
+            unresolved(label, to: &out, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         }
     }
 
     /// 找不到目标的链接：用次要颜色，不能点；和找得到的链接只靠颜色区分（创始人 12-21：不再标「未找到」）
     private static func unresolved(_ nodes: [InlineNode], to out: inout AttributedString,
-                                   fontSize: CGFloat, design: Font.Design, accent: Color, traits: Traits) {
-        write(nodes, to: &out, fontSize: fontSize, design: design, accent: accent, traits: traits.with(\.dimmed, true))
+                                   fontSize: CGFloat, fonts: ReaderFontSet, accent: Color, traits: Traits) {
+        write(nodes, to: &out, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits.with(\.dimmed, true))
     }
 
     /// 这几个节点都用同一种样式写下
     private static func write(_ nodes: [InlineNode], to out: inout AttributedString,
-                              fontSize: CGFloat, design: Font.Design, accent: Color, traits: Traits) {
+                              fontSize: CGFloat, fonts: ReaderFontSet, accent: Color, traits: Traits) {
         for node in nodes {
-            append(node, to: &out, fontSize: fontSize, design: design, accent: accent, traits: traits)
+            append(node, to: &out, fontSize: fontSize, fonts: fonts, accent: accent, traits: traits)
         }
     }
 
@@ -236,20 +236,27 @@ enum InlineText {
         return parts.queryItems?.first { $0.name == name }?.value
     }
 
-    private static func run(_ string: String, fontSize: CGFloat, design: Font.Design,
-                            accent: Color, traits: Traits) -> AttributedString {
-        var run = AttributedString(string)
-        var font = Font.system(size: fontSize, weight: traits.weight, design: design)
-        if traits.italic { font = font.italic() }
-        run.font = font
-        if traits.struck { run.strikethroughStyle = NSUnderlineStyle.single }
-        if traits.dimmed {
-            run.foregroundColor = traits.secondary
-        } else if let link = traits.link {
-            run.link = link
-            run.foregroundColor = accent
+    /// 一段纯文字落成属性字符串。按「中文/其它」分段各配各的字体（见 `ReaderFontSet.segments`）；
+    /// `mono` 是行内代码，整段等宽、不分段（中文代码字自然落到系统回退）。
+    private static func run(_ string: String, fontSize: CGFloat, fonts: ReaderFontSet,
+                            accent: Color, traits: Traits, mono: Bool = false) -> AttributedString {
+        var out = AttributedString()
+        let segments = mono ? [(string, false)] : ReaderFontSet.segments(of: string)
+        for segment in segments {
+            var piece = AttributedString(segment.text)
+            piece.font = mono
+                ? Font.system(size: fontSize, weight: traits.weight, design: .monospaced)
+                : fonts.font(cjk: segment.cjk, size: fontSize, weight: traits.weight, italic: traits.italic && !segment.cjk)
+            if traits.struck { piece.strikethroughStyle = NSUnderlineStyle.single }
+            if traits.dimmed {
+                piece.foregroundColor = traits.secondary
+            } else if let link = traits.link {
+                piece.link = link
+                piece.foregroundColor = accent
+            }
+            out += piece
         }
-        return run
+        return out
     }
 
     // MARK: - 裸网址

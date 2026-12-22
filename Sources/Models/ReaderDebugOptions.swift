@@ -14,7 +14,7 @@ import MarkReaderCore
 /// - `-reamd.open <path>`：当作别的 app 送进来的文件，走和「用 ReaMD 打开」同一段处理代码；可以写多个（界面测试用）
 /// - `-reamd.forget <文档名>`：启动时把书库里同名的文档移除；可以写多个（界面测试收尾用）
 ///
-/// 主题和字号走 AppStorage 的参数域，不用另外写代码：`-reader.theme night`、`-reader.fontSize 20`。
+/// 主题和字号走 AppStorage 的参数域，不用另外写代码：`-reader.theme night`、`-reader.fontSize 20`、`-reader.font songti`（字体 id 见 `ReaderFontSet.catalog`）。
 struct ReaderDebugOptions {
     let arguments: [String]
 

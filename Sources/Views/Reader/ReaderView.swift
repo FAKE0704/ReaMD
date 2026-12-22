@@ -50,6 +50,8 @@ struct ReaderView: View {
     @Environment(\.colorScheme) private var systemScheme
     @AppStorage("reader.fontSize") private var fontSize: Double = 17
     @AppStorage("reader.theme") private var themeID: String = "classic"
+    /// 正文（和标题）的字体；菜单里选，跨启动保留
+    @AppStorage("reader.font") private var fontID: String = ReaderFontSet.system.id
     /// 主题跟不跟随系统的深浅色
     @AppStorage("reader.themeFollowsSystem") private var themeFollowsSystem = true
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -140,8 +142,10 @@ struct ReaderView: View {
     }
     /// 滑杆的值是标准文字大小下的字号；系统文字大小调了，按比例跟着走
     private var style: ReaderStyle {
-        ReaderStyle(fontSize: fontSize * ReaderStyle.scale(for: typeSize), theme: theme, assets: assets, layout: layout,
-                    highlight: searchText.count >= TextSearch.minimumQueryLength ? searchText : nil)
+        var style = ReaderStyle(fontSize: fontSize * ReaderStyle.scale(for: typeSize), theme: theme, assets: assets, layout: layout,
+                                highlight: searchText.count >= TextSearch.minimumQueryLength ? searchText : nil)
+        style.fontSet = ReaderFontSet.set(id: fontID)
+        return style
     }
 
     /// 从当前这篇笔记出发：找双链、嵌入、Markdown 链接的目标，找附件，读嵌入的笔记。
@@ -312,6 +316,13 @@ struct ReaderView: View {
                         }
                         if ThemeCatalog.all.first(where: { $0.id == themeID })?.switchesWithSystem == true {
                             Toggle("跟随系统深浅色", isOn: $themeFollowsSystem)
+                        }
+                    }
+                    Section("字体") {
+                        ForEach(ReaderFontSet.catalog) { f in
+                            Button { fontID = f.id } label: {
+                                Label(f.name, systemImage: fontID == f.id ? "checkmark" : "circle.fill")
+                            }
                         }
                     }
                     Section("字号") {

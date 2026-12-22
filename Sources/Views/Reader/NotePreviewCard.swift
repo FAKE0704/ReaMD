@@ -40,12 +40,12 @@ struct NotePreviewCard: View {
                     .foregroundStyle(theme.secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(link.note.name)
-                        .font(.system(size: style.fontSize, weight: .semibold))
+                        .font(style.fontSet.font(cjk: false, size: style.fontSize, weight: .semibold, italic: false))
                         .foregroundStyle(theme.foreground)
                         .lineLimit(2)
                     if let detail = Self.detail(of: link) {
                         Text(detail)
-                            .font(.system(size: style.smallSize))
+                            .font(style.fontSet.font(cjk: false, size: style.smallSize, weight: .regular, italic: false))
                             .foregroundStyle(theme.secondary)
                             .lineLimit(1)
                     }

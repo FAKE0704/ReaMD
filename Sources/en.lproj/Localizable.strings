@@ -86,6 +86,14 @@
 "夜间" = "Night";
 "护眼" = "Green";
 
+/* 字体名（AA 菜单里选正文用哪一族；标题跟正文一起换） */
+"字体" = "Font";
+"默认" = "Default";
+"宋体" = "Songti";
+"楷体" = "Kaiti";
+"圆体" = "Rounded";
+"书卷" = "Bookish";
+
 /* 其它 */
 "未命名" = "Untitled";
 "欢迎使用 ReaMD" = "Welcome to ReaMD";
