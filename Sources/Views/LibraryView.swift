@@ -1,37 +1,36 @@
 import SwiftUI
 
+/// 单份文档的书库：一份份导入的 Markdown 文件。没有打开库文件夹时，它就是首页；进库的入口也在这里。
 struct LibraryView: View {
     @Environment(LibraryStore.self) private var library
+    @Environment(VaultStore.self) private var vault
     @State private var showingImporter = false
+    @State private var showingVaultPicker = false
     @State private var query = ""
 
     var body: some View {
         NavigationStack {
-            Group {
-                if library.documents.isEmpty {
-                    ContentUnavailableView(
-                        "还没有文档",
-                        systemImage: "doc.text",
-                        description: Text("导入一份 Markdown 文件开始阅读")
-                    )
-                } else {
-                    List {
-                        ForEach(filteredDocs) { doc in
-                            NavigationLink(value: doc) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(doc.name).font(.headline)
-                                    if let snippet = snippet(matching: query, in: doc) {
-                                        Text(snippet).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                                    } else if let opened = doc.lastOpenedAt {
-                                        Text(opened, format: .relative(presentation: .named))
-                                            .font(.caption).foregroundStyle(.secondary)
-                                    }
+            List {
+                Section {
+                    vaultEntry
+                }
+                Section {
+                    ForEach(filteredDocs) { doc in
+                        NavigationLink(value: doc) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(doc.name).font(.headline)
+                                if let snippet = snippet(matching: query, in: doc) {
+                                    Text(snippet).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                                } else if let opened = doc.lastOpenedAt {
+                                    Text(opened, format: .relative(presentation: .named))
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
-                                .padding(.vertical, 2)
                             }
+                            .padding(.vertical, 2)
                         }
-                        .onDelete { library.documents.remove(atOffsets: $0) }
                     }
+                    // 删的是列表里看到的这一行。搜索时列表是筛过的，下标不能拿去用整个书库
+                    .onDelete { offsets in offsets.map { filteredDocs[$0] }.forEach { library.remove($0) } }
                 }
             }
             .navigationTitle("ReaMD")
@@ -41,16 +40,50 @@ struct LibraryView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showingImporter = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("添加文件")
+                        .accessibilityIdentifier("import-files")
                 }
             }
             .searchable(text: $query, prompt: "搜索标题与全文")
+            // 一次可以选好几个，选中的都加进书库
             .fileImporter(
                 isPresented: $showingImporter,
-                allowedContentTypes: [.text, .data],
-                allowsMultipleSelection: false
+                allowedContentTypes: LibraryStore.importableTypes,
+                allowsMultipleSelection: true
             ) { result in
-                if case .success(let urls) = result, let url = urls.first {
-                    library.add(url: url)
+                if case .success(let urls) = result {
+                    for url in urls { library.add(url: url) }
+                }
+            }
+        }
+        // 选文件夹和选文件是两个选择器，挂在不同的视图上，免得互相顶掉
+        .fileImporter(isPresented: $showingVaultPicker, allowedContentTypes: [.folder],
+                      allowsMultipleSelection: false) { result in
+            Task { await vault.open(result) }
+        }
+    }
+
+    @ViewBuilder private var vaultEntry: some View {
+        if case .unavailable = vault.state {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("打不开库\(vault.name.map { "「\($0)」" } ?? "")", systemImage: "exclamationmark.triangle")
+                Text("文件夹可能被移走或删除，或者在文件 App 里收回了访问权限。")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                HStack {
+                    Button("重新选择文件夹") { showingVaultPicker = true }
+                    Spacer()
+                    Button("不再使用", role: .destructive) { vault.close() }
+                }
+            }
+        } else {
+            Button { showingVaultPicker = true } label: {
+                Label {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("打开 Obsidian 库文件夹")
+                        Text("选一次，以后一打开就直接进库").font(.caption).foregroundStyle(.secondary)
+                    }
+                } icon: {
+                    Image(systemName: "folder")
                 }
             }
         }

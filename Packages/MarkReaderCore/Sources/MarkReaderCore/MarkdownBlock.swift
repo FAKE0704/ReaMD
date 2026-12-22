@@ -1,148 +1,104 @@
 import Foundation
 
-public enum MarkdownBlock: Hashable {
-    case heading(level: Int, text: String)
-    case paragraph(text: String)
-    case code(language: String?, lines: [String])
-    case quote(lines: [String])
-    case listItem(marker: String, text: String)   // "- " / "1. " etc.
+/// 一个块级元素。列表、引用和提示框可以嵌套，其余都是叶子。
+public enum MarkdownBlock: Hashable, Sendable {
+    /// - `id` 是页内锚点用的标识，按 GitHub 的规则由标题文字生成，重复的加 `-1`、`-2`。
+    case heading(level: Int, id: String, inlines: [InlineNode])
+    /// 段落里可以有图片，图片和文字按原顺序排。
+    case paragraph([InlineNode])
+    case code(language: String?, code: String)
+    case quote([MarkdownBlock])
+    /// Obsidian 的提示框：引用的第一行是 `[!类型]`。里面的块照常解析。
+    case callout(MarkdownCallout)
+    /// - `tight`：紧凑的列表项之间不留空行，排得紧一些。
+    case list(ListKind, tight: Bool, items: [ListItem])
+    case table(MarkdownTable)
     case divider
-    case image(url: String)
-    case table(header: [String], rows: [[String]])
+    /// 整块的原始 HTML，按原文显示。
+    case html(String)
 }
 
-/// 极轻量块级解析：标题 / 段落 / 围栏代码 / 引用 / 列表 / 分隔线。
-/// 行内格式（粗斜体、链接、行内代码）交给 AttributedString(markdown:) 渲染。
-public enum MarkdownParser {
-    public static func parse(_ source: String) -> [MarkdownBlock] {
-        var blocks: [MarkdownBlock] = []
-        let lines = source.components(separatedBy: "\n")
-        var i = 0
+public struct MarkdownCallout: Hashable, Sendable {
+    /// 类型后面的折叠标记
+    public enum Folding: Hashable, Sendable {
+        /// 什么都不带：一直是展开的，不能收起
+        case fixed
+        /// 带 `+`：展开着，可以点标题收起
+        case expanded
+        /// 带 `-`：收起着，可以点标题展开
+        case collapsed
+    }
+    /// 小写的类型名，如 `note`、`tip`。认不认识由界面决定，这里原样给出。
+    public let type: String
+    /// `[!类型]` 后面同一行的文字；没写就是 `nil`
+    public let title: String?
+    public let folding: Folding
+    /// 提示框里的块。标题所在那一行的后续内容是其中的第一段。
+    public let children: [MarkdownBlock]
 
-        while i < lines.count {
-            let line = lines[i]
+    public init(type: String, title: String?, folding: Folding, children: [MarkdownBlock]) {
+        self.type = type
+        self.title = title
+        self.folding = folding
+        self.children = children
+    }
+}
 
-            if line.trimmingCharacters(in: .whitespaces).isEmpty { i += 1; continue }
+public struct ListItem: Hashable, Sendable {
+    /// 任务列表项的勾选状态；`nil` 是普通项。
+    public let checkbox: Bool?
+    /// 第一块必定是 `paragraph`。以代码块或子列表开头的列表项，前面补一个空段落。
+    public var blocks: [MarkdownBlock]
 
-            // fenced code
-            if line.hasPrefix("```") {
-                let lang = String(line.dropFirst(3)).trimmingCharacters(in: .whitespaces)
-                var body: [String] = []
-                i += 1
-                while i < lines.count, !lines[i].hasPrefix("```") {
-                    body.append(lines[i]); i += 1
-                }
-                i += 1 // skip closing fence
-                blocks.append(.code(language: lang.isEmpty ? nil : lang, lines: body))
-                continue
-            }
+    public init(checkbox: Bool?, blocks: [MarkdownBlock]) {
+        self.checkbox = checkbox
+        self.blocks = blocks
+    }
+}
 
-            // heading
-            if let m = headingLevel(of: line) {
-                blocks.append(.heading(level: m, text: String(line.dropFirst(m + 1)).trimmingCharacters(in: .whitespaces)))
-                i += 1
-                continue
-            }
+public enum ListKind: Hashable, Sendable {
+    case unordered
+    /// - `delimiter`：编号后面的分隔符，`.` 或 `)`。
+    case ordered(start: Int, delimiter: Character)
+}
 
-            // divider
-            if isDivider(line) {
-                blocks.append(.divider); i += 1; continue
-            }
+public struct MarkdownTable: Hashable, Sendable {
+    /// 每列一个，列数不够的行已由解析器用空单元格补齐，所以每行的单元格数都等于 `alignments.count`。
+    public let alignments: [ColumnAlignment]
+    public let head: [[InlineNode]]
+    public let body: [[[InlineNode]]]
 
-            // image (standalone line)
-            if let url = imageOnly(line) {
-                blocks.append(.image(url: url)); i += 1; continue
-            }
+    public init(alignments: [ColumnAlignment], head: [[InlineNode]], body: [[[InlineNode]]]) {
+        self.alignments = alignments
+        self.head = head
+        self.body = body
+    }
+}
 
-            // pipe table
-            if line.hasPrefix("|"), i + 1 < lines.count, isTableSeparator(lines[i + 1]) {
-                let header = parseTableRow(line)
-                var rows: [[String]] = []
-                i += 2
-                while i < lines.count, lines[i].hasPrefix("|") {
-                    rows.append(parseTableRow(lines[i])); i += 1
-                }
-                blocks.append(.table(header: header, rows: rows))
-                continue
-            }
+public enum ColumnAlignment: Hashable, Sendable {
+    case leading, center, trailing
+}
 
-            // quote
-            if line.hasPrefix(">") {
-                var body: [String] = []
-                while i < lines.count, lines[i].hasPrefix(">") {
-                    body.append(lines[i].dropFirst(1).trimmingCharacters(in: .whitespaces)); i += 1
-                }
-                blocks.append(.quote(lines: body))
-                continue
-            }
-
-            // list item
-            if let item = listItem(line) {
-                blocks.append(item)
-                i += 1
-                continue
-            }
-
-            // paragraph: gather consecutive plain lines
-            var body: [String] = [line]
-            i += 1
-            while i < lines.count, isPlainParagraphLine(lines[i]) {
-                body.append(lines[i]); i += 1
-            }
-            blocks.append(.paragraph(text: body.joined(separator: "\n")))
+public extension MarkdownBlock {
+    /// 纯文本，供搜索用。
+    var plainText: String {
+        switch self {
+        case .heading(_, _, let inlines), .paragraph(let inlines):
+            return inlines.plainText
+        case .code(_, let code):
+            return code
+        case .quote(let children):
+            return children.map(\.plainText).joined(separator: "\n")
+        case .callout(let callout):
+            return (callout.title ?? "") + callout.children.map(\.plainText).joined(separator: "\n")
+        case .list(_, _, let items):
+            return items.map { $0.blocks.map(\.plainText).joined(separator: "\n") }.joined(separator: "\n")
+        case .table(let table):
+            return (table.head + table.body.flatMap { $0 }).map(\.plainText).joined(separator: "\n")
+        case .divider:
+            return ""
+        case .html(let html):
+            return html
         }
-        return blocks
-    }
-
-    private static func headingLevel(of line: String) -> Int? {
-        guard line.hasPrefix("#") else { return nil }
-        let level = line.prefix(while: { $0 == "#" }).count
-        return (1...6).contains(level) && line.count > level ? level : nil
-    }
-
-    private static func imageOnly(_ line: String) -> String? {
-        // 整行就是 ![alt](url)
-        guard let r = try? NSRegularExpression(pattern: "^!\\[[^\\]]*\\]\\((\\S+)\\)$") else { return nil }
-        guard let m = r.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
-              let rng = Range(m.range(at: 1), in: line) else { return nil }
-        return String(line[rng])
-    }
-
-    private static func isTableSeparator(_ line: String) -> Bool {
-        let cells = parseTableRow(line)
-        return !cells.isEmpty && cells.allSatisfy { $0.range(of: "^:?-{3,}:?$", options: .regularExpression) != nil }
-    }
-
-    private static func parseTableRow(_ line: String) -> [String] {
-        var t = line
-        if t.hasPrefix("|") { t.removeFirst() }
-        if t.hasSuffix("|") { t.removeLast() }
-        return t.components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-    }
-
-    private static func isDivider(_ line: String) -> Bool {
-        let s = line.trimmingCharacters(in: .whitespaces)
-        return ["---", "***", "___"].contains { s == $0 || s == String(repeating: $0.first!, count: s.count) && s.count >= 3 && Set(s).count == 1 && "-*_".contains(s.first!) }
-    }
-
-    private static func listItem(_ line: String) -> MarkdownBlock? {
-        for m in ["- ", "* ", "+ "] where line.hasPrefix(m) {
-            return .listItem(marker: "•", text: String(line.dropFirst(2)))
-        }
-        if let r = line.first, r.isNumber, line.dropFirst(1).hasPrefix(". ") {
-            return .listItem(marker: String(r) + ".", text: String(line.dropFirst(3)))
-        }
-        return nil
-    }
-
-    private static func isPlainParagraphLine(_ line: String) -> Bool {
-        !line.isEmpty
-        && headingLevel(of: line) == nil
-        && !line.hasPrefix("```")
-        && !line.hasPrefix(">")
-        && listItem(line) == nil
-        && !isDivider(line)
-        && !line.hasPrefix("|")
-        && imageOnly(line) == nil
     }
 }

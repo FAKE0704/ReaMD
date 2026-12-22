@@ -1,15 +1,15 @@
 # ReaMD
 
-轻量、美观、零干扰的 iOS Markdown 阅读器。纯原生 SwiftUI，**零第三方依赖**。
+轻量、美观、零干扰的 iOS Markdown 阅读器。纯原生 SwiftUI，只引入 Apple 的 swift-markdown 负责解析。
 
-> 📱 App Store 搜索「ReaMD」（上架审核中）— 名字 = Read + MD
+> 📱 App Store 即将上架，名字 = Read + MD
 
 ![icon](store/icon-1024.png)
 
 
 ## 特性
 
-- 📖 标准 Markdown 全格式渲染：标题 / 粗斜体 / 行内代码 / 围栏代码 / 表格 / 图片 / 引用 / 列表 / 链接
+- 📖 渲染遵循 CommonMark + GFM：标题 / 粗斜体 / 删除线 / 行内代码 / 代码块 / 表格 / 图片 / 引用 / 多级列表 / 任务列表 / 页内锚点
 - 🎨 五款精心调校的阅读主题：纸张 · 经典 · 羊皮 · 夜间 · 护眼
 - 🔍 文档大纲导航 + 文内搜索 + 书库全文检索
 - 📐 字号无级调节，iPad 宽屏自动限宽
@@ -19,7 +19,7 @@
 ## 架构与许可（双层）
 
 ```
-Packages/MarkReaderCore/   ← Markdown 解析器（纯 Foundation，14 个单测）
+Packages/MarkReaderCore/   ← Markdown 解析（基于 swift-markdown，与界面无关，68 个单测）
 Sources/                    ← SwiftUI App 层（iOS 17+, Observation）
 ```
 
@@ -33,7 +33,7 @@ Sources/                    ← SwiftUI App 层（iOS 17+, Observation）
 ## 开发
 
 ```bash
-# 解析器测试（macOS / Linux 均可）
+# 解析器测试（macOS / Linux 均可，需要 Swift 6.2 以上工具链）
 cd Packages/MarkReaderCore && swift test
 
 # 生成 Xcode 工程（需 Mac + XcodeGen）
@@ -42,5 +42,7 @@ open MarkReader.xcodeproj   # Cmd+R
 ```
 
 ## 致谢
+
+Markdown 解析由 Apple 的 [swift-markdown](https://github.com/swiftlang/swift-markdown) 提供，许可全文随 App 分发。
 
 设计灵感来自所有把「读」当作头等大事的阅读器。

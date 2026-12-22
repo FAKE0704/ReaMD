@@ -7,6 +7,10 @@ options:
 packages:
   MarkReaderCore:
     path: ./Packages/MarkReaderCore
+  # 数学公式的排版。工程文件不进 git，版本钉在这儿。
+  SwiftMath:
+    url: https://github.com/mgriebling/SwiftMath
+    exactVersion: 1.8.1
 settings:
   base:
     SWIFT_VERSION: "5.9"
@@ -16,15 +20,115 @@ settings:
 targets:
   MarkReader:
     type: application
-    bundleId: com.genshu.markreader
     platform: iOS
     sources: [Sources]
     dependencies:
       - package: MarkReaderCore
+      - package: SwiftMath
+    postBuildScripts:
+      # SwiftMath 的字体包里 12 套字体约 8.3 MB，App 只用默认的 Latin Modern（和 Obsidian 里 MathJax 的默认字体是同一副），
+      # 约 0.8 MB。把其余的从产物里删掉。找不到字体包就报错停下，不然会悄悄多出 7 MB。
+      #
+      # 这个包在脚本跑到之前就已经签好了名，签名清单里还列着刚删掉的字体，删完得重签一遍，不然真机装不上。
+      # 模拟器不校验签名，测试照样过，查不出来（2026-12-20 靠 codesign --verify --strict 才看到）。
+      # App 自己的签名在后面，包得住重签过的它。声明出来的产出是这个包的签名文件：
+      # 不声明的话增量构建里 Xcode 不知道封印旧了，会跳过给 App 重签（12-20 在模拟器上碰到过）。
+      - name: Trim SwiftMath fonts to Latin Modern
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SwiftMath_SwiftMath.bundle/_CodeSignature/CodeResources
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SwiftMath_SwiftMath.bundle/_CodeSignature/CodeDirectory
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/SwiftMath_SwiftMath.bundle/_CodeSignature/CodeRequirements
+        script: |
+          set -eu
+          bundle="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/SwiftMath_SwiftMath.bundle"
+          fonts="$bundle/mathFonts.bundle"
+          if [ ! -d "$fonts" ]; then
+            echo "error: 找不到 SwiftMath 的字体包：$fonts" >&2
+            exit 1
+          fi
+          find "$fonts" -type f ! -name 'latinmodern-math.*' ! -name 'LICENSE' ! -name 'GUST-FONT-LICENSE.txt' -delete
+          if [ -d "$bundle/_CodeSignature" ]; then
+            # 没给签名身份（模拟器上）就本地签一个
+            codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" --timestamp=none \
+              --preserve-metadata=identifier,flags "$bundle"
+          fi
+    settings:
+      base:
+        # xcodegen 2.46 没有 target 级的 bundleId 键了，写在那里会被忽略、变成 com.genshu.MarkReader
+        PRODUCT_BUNDLE_IDENTIFIER: com.genshu.markreader
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Sources/Info.plist
       properties:
         UILaunchScreen: {}
-        UISupportsDocumentBrowser: true
+        # 别的 app「用 ReaMD 打开」送来的文件按原样打开：给的是原文件的地址，不是 Inbox 里的一份副本
+        # （微信这类 app 给的仍然是副本，见 `IncomingDocuments`）。
+        # 两个一起写，app 的 Documents 才会出现在「文件」的「我的 iPhone」里：示例文档、分享进来存的副本都在那儿，
+        # 界面测试也靠它把夹具库放进选择器够得着的地方。
+        # 原先写的是 UISupportsDocumentBrowser：那是给带文档浏览器界面的 app 用的（`UIDocumentBrowserViewController`），
+        # 这个 app 没有那个界面，M8 复核时换成这两个，效果一样。
+        LSSupportsOpeningDocumentsInPlace: true
+        UIFileSharingEnabled: true
+        # 认领 Markdown 文档。声明了它，文件 App、微信、Safari 下载、AirDrop 里选「用 ReaMD 打开」才列得出 ReaMD，
+        # 系统才知道送 .md 过来（见 `MarkReaderApp` 的 `onOpenURL`）。
+        # 只认领 .md 和 .markdown。纯文本（.txt）不认：换行规则不一样，候选池里写明现在不做。
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: Markdown 文档
+            CFBundleTypeRole: Viewer
+            LSHandlerRank: Alternate
+            LSItemContentTypes: [net.daringfireball.markdown]
+        # 系统自带的 Markdown 类型。再声明一次，把扩展名钉在这两个上：哪个系统版本少认一个扩展名，也照样送得过来
+        UTImportedTypeDeclarations:
+          - UTTypeIdentifier: net.daringfireball.markdown
+            UTTypeDescription: Markdown 文档
+            UTTypeConformsTo: [public.plain-text]
+            UTTypeTagSpecification:
+              public.filename-extension: [md, markdown]
+        # 不声明的话上传 App Store Connect 会被拒：iPad 应用要么四个方向都支持，要么声明必须全屏。
+        # 这里写的就是系统在不声明时的默认：iPhone 除倒立外都支持，iPad 四个都支持。
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
         CFBundleDisplayName: ReaMD
-        NSAppleMusicUsageDescription: ""
+        # 出口合规：app 不含非豁免加密（只走系统网络的 HTTPS）。烘在 plist 里，上传后构建直接带着答案，
+        # 不用再上 ASC 网页补答——12-21 深夜那包就漏了这一步，测试员一直看不到「可用更新」。
+        ITSAppUsesNonExemptEncryption: false
+        # 这里不再写 NSAppleMusicUsageDescription：app 不碰音乐库，原来写的是空字符串，Xcode 构建时报
+        # 「must be a non-empty string」。app 不申请任何权限，所以没有用途说明要写。
+  # 界面测试包：测 MarkReader，用 Debug 构建（测试靠的 `-reamd.vault` 和调试标签都是 Debug 才有）
+  MarkReaderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        # 夹具是测试进程从磁盘上读的，不打进测试包；说明文档也不用
+        excludes: ["Fixtures/**", "README.md"]
+    dependencies:
+      - target: MarkReader
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.genshu.markreader.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: MarkReader
+schemes:
+  # 日常开发用它：Debug 构建，带调试器。写了 schemes 之后 xcodegen 不再自动生成 scheme，所以默认的也要写出来。
+  MarkReader:
+    build: &app
+      targets:
+        MarkReader: all
+  # 真机上量「从点图标到能读」时选它：Debug 构建没开优化，启动和排版都慢，比不出真实差距。
+  MarkReader-Release:
+    build: *app
+    run:
+      config: Release
+      debugEnabled: false
+  # 跑界面测试用它：只有测试动作，Debug 构建。上面两个 scheme 不带测试包，和原来一样。
+  MarkReader-UITests:
+    build:
+      targets:
+        MarkReader: [test]
+        MarkReaderUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - MarkReaderUITests
