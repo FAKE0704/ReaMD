@@ -90,7 +90,7 @@ struct ImageViewer: View {
                     .padding(10)
                     .background(.white.opacity(0.18), in: Circle())
             }
-            .accessibilityLabel("关闭")
+            .accessibilityLabel(String(localized: "关闭"))
             .accessibilityIdentifier("close-image")
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
             .padding(.trailing, 16)

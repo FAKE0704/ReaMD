@@ -114,7 +114,7 @@ struct VaultView: View {
                     Text(note.name)
                         .foregroundStyle(Color.primary)
                         .lineLimit(1)
-                    Text(note.folder ?? "库根目录")
+                    Text(note.folder ?? String(localized: "库根目录"))
                         .font(.caption)
                         .foregroundStyle(Color.secondary)
                         .lineLimit(1)

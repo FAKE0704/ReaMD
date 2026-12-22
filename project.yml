@@ -1,6 +1,8 @@
 name: MarkReader
 options:
   bundleIdPrefix: com.genshu
+  # 开发语言是中文：键（代码里的字面量）本身就是中文兜底，英文在 Sources/en.lproj 里
+  developmentLanguage: zh-Hans
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true

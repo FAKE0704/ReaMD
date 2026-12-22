@@ -204,10 +204,10 @@ struct ReaderView: View {
                     // 说情况的那句用正文色、小一号。别用次要色：深色下压在半透明的底上发暗（2026-12-20 看截图发现的）。
                     // 要写 Color.primary：写成 .primary 的话，它是「当前前景色的第一层」，在按钮里就是按钮的蓝色
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(chosen ? "还有 \(missingImages.count) 张图片找不到" : "有 \(missingImages.count) 张图片找不到")
+                        Text(chosen ? String(localized: "还有 \(missingImages.count) 张图片找不到") : String(localized: "有 \(missingImages.count) 张图片找不到"))
                             .font(.caption)
                             .foregroundStyle(Color.primary)
-                        Text(chosen ? "换一个文件夹" : "选择图片所在文件夹")
+                        Text(chosen ? String(localized: "换一个文件夹") : String(localized: "选择图片所在文件夹"))
                     }
                 } icon: {
                     Image(systemName: "photo.badge.plus")
@@ -297,10 +297,10 @@ struct ReaderView: View {
             ToolbarItemGroup(placement: .primaryAction) {
                 if !searching {
                     Button { showOutline = true } label: { Image(systemName: "list.bullet.indent") }
-                        .accessibilityLabel("大纲")
+                        .accessibilityLabel(String(localized: "大纲"))
                         .accessibilityIdentifier("open-outline")
                     Button { searching = true } label: { Image(systemName: "magnifyingglass") }
-                        .accessibilityLabel("搜索")
+                        .accessibilityLabel(String(localized: "搜索"))
                         .accessibilityIdentifier("open-in-page-search")
                 }
                 Menu {
@@ -766,14 +766,14 @@ private struct SearchBar: View {
         HStack(spacing: 22) {
             Button { onStep(-1) } label: { Image(systemName: "chevron.up") }
                 .disabled(count == 0)
-                .accessibilityLabel("上一处")
-            Text(count == 0 ? "0 处" : "\(index + 1) / \(count) 处")
+                .accessibilityLabel(String(localized: "上一处"))
+            Text(count == 0 ? String(localized: "0 处") : String(localized: "\(index + 1) / \(count) 处"))
                 .font(.subheadline.monospacedDigit())
                 .frame(minWidth: 84)
                 .accessibilityIdentifier("search-count")
             Button { onStep(1) } label: { Image(systemName: "chevron.down") }
                 .disabled(count == 0)
-                .accessibilityLabel("下一处")
+                .accessibilityLabel(String(localized: "下一处"))
         }
         .buttonStyle(.borderless)
         .padding(.vertical, 6)

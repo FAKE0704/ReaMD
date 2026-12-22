@@ -24,7 +24,7 @@ enum StoredCopy {
     /// 搬不动、也复制不了（文件已经不在了）返回 nil。
     static func adopt(_ delivered: URL) -> (file: URL, name: String)? {
         let original = delivered.deletingPathExtension().lastPathComponent
-        let name = original.isEmpty ? "未命名" : original
+        let name = original.isEmpty ? String(localized: "未命名") : original
         let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let ext = delivered.pathExtension.isEmpty ? "md" : delivered.pathExtension
         var target = directory.appendingPathComponent("\(name).\(ext)")

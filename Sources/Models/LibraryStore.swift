@@ -16,7 +16,7 @@ final class LibraryStore {
     /// 示例文档的版本。改了 `SampleDocument` 就加一，已有的安装才会拿到新版。
     private static let sampleVersion = 3
     private static let seededKey = "markreader.seeded.v\(sampleVersion)"
-    private static let sampleName = "欢迎使用 ReaMD"
+    private static let sampleName = String(localized: "欢迎使用 ReaMD")
 
     /// 加进书库、重新指定的文件选择器里能选的类型
     static let importableTypes: [UTType] = [.text, .data]

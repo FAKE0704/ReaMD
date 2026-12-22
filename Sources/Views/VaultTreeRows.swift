@@ -33,7 +33,7 @@ struct VaultTreeRows: View {
                 Text(entry.name)
                     .foregroundStyle(Color.primary)
                     .lineLimit(1)
-                    .accessibilityValue(entry.isFolder ? (expanded.contains(entry.path) ? "展开" : "收起") : "")
+                    .accessibilityValue(entry.isFolder ? (expanded.contains(entry.path) ? String(localized: "展开") : String(localized: "收起")) : "")
                 Spacer()
                 if entry.isFolder {
                     Image(systemName: "chevron.right")
@@ -48,7 +48,7 @@ struct VaultTreeRows: View {
             // 分隔线从行的最左边画起，不跟着图标缩进
             .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         }
-        .accessibilityHint(entry.isFolder ? (expanded.contains(entry.path) ? "收起这个文件夹" : "展开这个文件夹") : "")
+        .accessibilityHint(entry.isFolder ? (expanded.contains(entry.path) ? String(localized: "收起这个文件夹") : String(localized: "展开这个文件夹")) : "")
         .animation(.default, value: expanded.contains(entry.path))
     }
 }

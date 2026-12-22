@@ -72,7 +72,7 @@ struct MarkdownImage: View {
 
     /// 找不到图片：占位框里写文件名
     private var missing: some View {
-        AttachmentPlaceholder(icon: "photo.badge.exclamationmark", title: "找不到图片", detail: source.name, style: style)
+        AttachmentPlaceholder(icon: "photo.badge.exclamationmark", title: String(localized: "找不到图片"), detail: source.name, style: style)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(source.name)
             .accessibilityIdentifier(missingID)

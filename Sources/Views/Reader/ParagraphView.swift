@@ -47,12 +47,12 @@ struct ParagraphView: View {
             if style.assets.embedded.count > 8 || style.assets.embedded.contains(link.note.path) {
                 // 嵌入链上已经有它：再展开就转圈了，到这里为止
                 AttachmentPlaceholder(icon: "arrow.triangle.2.circlepath", title: link.note.name,
-                                      detail: "循环嵌入，到这里不再展开", style: style)
+                                      detail: String(localized: "循环嵌入，到这里不再展开"), style: style)
             } else {
                 NoteEmbedView(link: link, style: style)
             }
         } else {
-            AttachmentPlaceholder(icon: "questionmark.square.dashed", title: "找不到", detail: path, style: style)
+            AttachmentPlaceholder(icon: "questionmark.square.dashed", title: String(localized: "找不到"), detail: path, style: style)
         }
     }
 

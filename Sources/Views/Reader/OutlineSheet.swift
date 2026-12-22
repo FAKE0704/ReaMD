@@ -27,7 +27,7 @@ struct OutlineSheet: View {
                                     .padding(.leading, CGFloat(max(entry.level, 1) - 1) * 14)
                             }
                             .listRowBackground(isCurrent ? theme.accent.opacity(0.14) : Color.clear)
-                            .accessibilityValue(isCurrent ? "正在读" : "")
+                            .accessibilityValue(isCurrent ? String(localized: "正在读") : "")
                             .id(entry.id)
                         }
                         .scrollContentBackground(.hidden)

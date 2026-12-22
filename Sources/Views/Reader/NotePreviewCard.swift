@@ -59,7 +59,7 @@ struct NotePreviewCard: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("关闭预览")
+                .accessibilityLabel(String(localized: "关闭预览"))
                 .accessibilityIdentifier("close-preview")
             }
             .padding(.leading, 14)

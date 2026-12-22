@@ -28,11 +28,11 @@ enum CalloutStyle {
     ]
 
     private static let titles: [String: String] = [
-        "note": "笔记", "abstract": "摘要", "summary": "摘要", "tldr": "摘要", "info": "信息", "todo": "待办",
-        "tip": "提示", "hint": "提示", "important": "重要", "success": "成功", "check": "完成", "done": "完成",
-        "question": "问题", "help": "帮助", "faq": "常见问题", "warning": "注意", "attention": "注意", "caution": "警告",
-        "failure": "失败", "fail": "失败", "missing": "缺失", "danger": "危险", "error": "错误", "bug": "缺陷",
-        "example": "示例", "quote": "引用", "cite": "引用",
+        "note": String(localized: "笔记"), "abstract": String(localized: "摘要"), "summary": String(localized: "摘要"), "tldr": String(localized: "摘要"), "info": String(localized: "信息"), "todo": String(localized: "待办"),
+        "tip": String(localized: "提示"), "hint": String(localized: "提示"), "important": String(localized: "重要"), "success": String(localized: "成功"), "check": String(localized: "完成"), "done": String(localized: "完成"),
+        "question": String(localized: "问题"), "help": String(localized: "帮助"), "faq": String(localized: "常见问题"), "warning": String(localized: "注意"), "attention": String(localized: "注意"), "caution": String(localized: "警告"),
+        "failure": String(localized: "失败"), "fail": String(localized: "失败"), "missing": String(localized: "缺失"), "danger": String(localized: "危险"), "error": String(localized: "错误"), "bug": String(localized: "缺陷"),
+        "example": String(localized: "示例"), "quote": String(localized: "引用"), "cite": String(localized: "引用"),
     ]
 
     /// 这个类型的颜色、图标和默认标题；不认识的类型是 `nil`

@@ -1,0 +1,97 @@
+/* ReaMD 英文文案。键 = 代码里的中文字面量（开发语言 zh-Hans，中文直接落到键本身）；
+   改了代码里的中文，这里的键要跟着改，不然英文回落回中文。 */
+
+/* 书库（文件夹树） */
+"更换库文件夹…" = "Change Vault Folder…";
+"关闭这个库" = "Close This Vault";
+"库选项" = "Vault Options";
+"搜索笔记名或文件夹" = "Search note and folder names";
+"库里没有笔记" = "No Notes Here";
+"这个文件夹里没有 Markdown 文件" = "There are no Markdown files in this folder.";
+"最近阅读" = "Recently Read";
+"全部笔记" = "All Notes";
+"搜索结果" = "Search Results";
+"库根目录" = "Vault Root";
+
+/* 书库首页 */
+"添加文件" = "Add Files";
+"搜索标题与全文" = "Search titles and full text";
+"打不开库%@" = "Can’t open the vault %@";
+"文件夹可能被移走或删除，或者在文件 App 里收回了访问权限。" = "The folder may have been moved or deleted, or access was revoked in the Files app.";
+"重新选择文件夹" = "Choose Another Folder";
+"不再使用" = "Stop Using";
+"打开 Obsidian 库文件夹" = "Open an Obsidian Vault Folder";
+"选一次，以后一打开就直接进库" = "Pick it once; every launch goes straight to your vault.";
+
+/* 阅读页与文档内提示 */
+"读不出这篇笔记" = "Can’t Read This Note";
+"关闭预览" = "Close Preview";
+"打开笔记" = "Open Note";
+"找不到图片" = "Image Not Found";
+"循环嵌入，到这里不再展开" = "Recursive embed — not expanded again";
+"找不到" = "Not Found";
+"搜索本文" = "Search This Note";
+"完成" = "Done";
+"找不到文件" = "File Not Found";
+"「%@」可能已被移走或删除" = "“%@” may have been moved or deleted";
+"重新指定…" = "Relocate…";
+"无法读取" = "Can’t Read File";
+"文件可能已被移动或删除" = "The file may have been moved or deleted.";
+"还有 %lld 张图片找不到" = "%lld images are still missing";
+"有 %lld 张图片找不到" = "%lld images can’t be found";
+"换一个文件夹" = "Choose a Different Folder";
+"选择图片所在文件夹" = "Choose the Images’ Folder";
+"回到原位置" = "Back to Last Position";
+"大纲" = "Outline";
+"搜索" = "Search";
+"主题" = "Theme";
+"跟随系统深浅色" = "Follow System Appearance";
+"字号" = "Text Size";
+"小一号" = "Smaller";
+"大一号" = "Larger";
+"0 处" = "0 results";
+"%lld / %lld 处" = "%lld / %lld results";
+"上一处" = "Previous Match";
+"下一处" = "Next Match";
+"没有标题" = "No Headings";
+"这篇文档里没有 # 开头的标题" = "This document has no # headings.";
+"正在读" = "Currently Reading";
+
+/* callout 的默认标题（Obsidian 的类型名） */
+"笔记" = "Note";
+"摘要" = "Summary";
+"信息" = "Info";
+"待办" = "To-do";
+"提示" = "Tip";
+"重要" = "Important";
+"成功" = "Success";
+"完成" = "Done";
+"问题" = "Question";
+"帮助" = "Help";
+"常见问题" = "FAQ";
+"注意" = "Warning";
+"警告" = "Caution";
+"失败" = "Failure";
+"缺失" = "Missing";
+"危险" = "Danger";
+"错误" = "Error";
+"缺陷" = "Bug";
+"示例" = "Example";
+"引用" = "Quote";
+
+/* 主题名 */
+"纸张" = "Paper";
+"经典" = "Classic";
+"羊皮" = "Sepia";
+"夜间" = "Night";
+"护眼" = "Green";
+
+/* 其它 */
+"未命名" = "Untitled";
+"欢迎使用 ReaMD" = "Welcome to ReaMD";
+"标签：%@" = "Tags: %@";
+"展开" = "Expanded";
+"收起" = "Collapsed";
+"收起这个文件夹" = "Collapse this folder";
+"展开这个文件夹" = "Expand this folder";
+"关闭" = "Close";

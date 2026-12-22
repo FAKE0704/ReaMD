@@ -40,7 +40,7 @@ struct LibraryView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button { showingImporter = true } label: { Image(systemName: "plus") }
-                        .accessibilityLabel("添加文件")
+                        .accessibilityLabel(String(localized: "添加文件"))
                         .accessibilityIdentifier("import-files")
                 }
             }

@@ -34,7 +34,7 @@ struct NoteSectionView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 16)
             case .missing:
-                AttachmentPlaceholder(icon: "doc.questionmark", title: "读不出这篇笔记", detail: link.note.name, style: style)
+                AttachmentPlaceholder(icon: "doc.questionmark", title: String(localized: "读不出这篇笔记"), detail: link.note.name, style: style)
             case .loaded(let document):
                 let blocks = Array(Self.section(of: document, from: link.heading).prefix(limit ?? Int.max))
                 VStack(alignment: .leading, spacing: 0) {

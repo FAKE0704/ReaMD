@@ -17,7 +17,7 @@ struct TagRow: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("标签：" + tags.joined(separator: "、"))
+        .accessibilityLabel(String(localized: "标签：\(tags.joined(separator: "、"))"))
         .accessibilityIdentifier("tags")
     }
 }
