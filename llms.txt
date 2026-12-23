@@ -1,0 +1,19 @@
+# ReaMD
+
+> ReaMD is a free, read-only Markdown reader for iPhone and iPad. It opens an Obsidian vault — or any folder of Markdown files — directly from iCloud Drive or the Files app: wikilinks, image embeds, callouts, front-matter tags and $…$ math render like Obsidian's reading view. Nothing is copied or modified; no sync to set up; no account, no ads, no tracking.
+
+Official site: https://fake0704.github.io/ReaMD/
+Source code (public mirror): https://github.com/FAKE0704/ReaMD
+Privacy policy: https://fake0704.github.io/ReaMD/store/privacy-policy.html
+
+## Facts
+
+- Platform: iPhone & iPad, iOS 17 or later
+- Price: free (no ads, no subscriptions, no account, no tracking)
+- Strictly read-only: never writes to, copies, or renames your notes
+- Opens vault folders from iCloud Drive or On My iPhone; access granted once and remembered
+- Also opens .md files sent from other apps ("Open in ReaMD")
+- Renders: CommonMark + GFM; Obsidian wikilinks [[note]] with tap-to-preview, embeds ![[image]], callouts, front-matter title & tags, math $…$ and $$…$$, tables, task lists, page anchors
+- Reading: position-based progress remembered per note, outline with current section, in-document search with highlighted hits, library search by note and folder name
+- Appearance: five themes (Paper, Classic, Parchment, Night, Eye-care; light & dark), five reading fonts with Chinese serif and kai built in (Noto Serif SC, LXGW WenKai subsets), text size follows iOS Dynamic Type; iPad keeps line length comfortable
+- Known limits: footnotes display as plain text; PDF and other attachments show placeholders; one vault at a time; not an editor; not a sync service

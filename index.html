@@ -3,26 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ReaMD — a calm reader for your Obsidian vault</title>
+<title>ReaMD — Read Your Obsidian Vault on iPhone</title>
+<meta name="description" content="Free read-only Markdown reader for iPhone & iPad. Open your Obsidian vault from iCloud — wikilinks, embeds, math, five themes. No sync setup, no account, no tracking.">
+<link rel="canonical" href="https://fake0704.github.io/ReaMD/">
+<link rel="icon" href="store/icon-1024.png">
+<link rel="apple-touch-icon" href="store/icon-1024.png">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ReaMD">
+<meta property="og:title" content="ReaMD — Read Your Obsidian Vault on iPhone">
+<meta property="og:description" content="A free, read-only Markdown reader for iPhone & iPad. Wikilinks, image embeds, callouts and math render like Obsidian's reading view. Nothing is copied or modified.">
+<meta property="og:url" content="https://fake0704.github.io/ReaMD/">
+<meta property="og:image" content="https://fake0704.github.io/ReaMD/store/icon-1024.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ReaMD — Read Your Obsidian Vault on iPhone">
+<meta name="twitter:description" content="A free, read-only Markdown reader for iPhone & iPad. No sync setup, no account, no tracking.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "ReaMD",
+  "url": "https://fake0704.github.io/ReaMD/",
+  "operatingSystem": "iOS 17+, iPadOS 17+",
+  "applicationCategory": "ProductivityApplication",
+  "description": "A free, read-only Markdown reader for iPhone and iPad that opens Obsidian vaults directly from iCloud Drive or the Files app.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will ReaMD modify my notes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. ReaMD is strictly read-only and never writes to, copies, or renames your files." }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need Obsidian Sync or any other sync service?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. ReaMD reads the vault folder you already have, via iCloud Drive or On My iPhone. There is nothing to set up and no account." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does it work without Obsidian?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. Any folder of .md files works, and single Markdown files sent from other apps open straight in the reader." }
+    },
+    {
+      "@type": "Question",
+      "name": "What does it render?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Standard Markdown (CommonMark + GFM) plus Obsidian-style wikilinks, image embeds, callouts, front-matter tags and inline/block math." }
+    },
+    {
+      "@type": "Question",
+      "name": "Are footnotes supported?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Not yet: footnote references and definitions currently display as plain text, exactly as written." }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes - no ads, no subscriptions, no account, no tracking. The reading experience is free, always." }
+    },
+    {
+      "@type": "Question",
+      "name": "What devices does it support?",
+      "acceptedAnswer": { "@type": "Answer", "text": "iPhone and iPad, on iOS 17 or later." }
+    }
+  ]
+}
+</script>
+
 <style>
   :root { color-scheme: light dark; }
   body {
     font: 16px/1.7 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-    max-width: 42rem; margin: 0 auto; padding: 4rem 1.25rem;
-    background: #fffdf9; color: #1d1d1f; text-align: center;
+    max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem;
+    background: #fffdf9; color: #1d1d1f;
   }
   @media (prefers-color-scheme: dark) {
     body { background: #1c1c1e; color: #e5e5e7; }
+    .tagline { color: #d1d1d6; }
+    a { color: #7ab8ff; }
   }
-  h1 { font-size: 2rem; margin: 0 0 .5rem; }
-  p { color: #86868b; }
+  h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
+  .tagline { font-size: 1.25rem; color: #3c3c43; margin: .25rem 0 .35rem; }
+  .meta { color: #86868b; font-size: .9rem; margin: 0 0 2rem; }
+  .lede { font-size: 1.05rem; }
+  section { margin: 2.5rem 0; }
+  h2 { font-size: 1.35rem; margin: 0 0 .9rem; letter-spacing: -.01em; }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .3rem; }
+  ul, ol { padding-left: 1.25rem; }
+  li { margin: .4rem 0; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .9em;
+    background: rgba(128,128,128,.14); padding: .1em .35em; border-radius: .3em;
+  }
   a { color: #0a66c2; }
+  footer { margin-top: 3rem; color: #86868b; font-size: .85rem; }
 </style>
 </head>
 <body>
-<h1>ReaMD</h1>
-<p>A calm, read-only reader for your Obsidian vault, on iPhone.<br>
-Markdown · wikilinks · embeds · math — rendered the way Obsidian does.</p>
-<p><a href="store/privacy-policy.html">Privacy Policy · 隐私政策</a></p>
+<main>
+
+<header>
+  <h1>ReaMD</h1>
+  <p class="tagline">A calm, read-only reader for your Obsidian vault, on iPhone.</p>
+  <p class="meta">iPhone &amp; iPad · iOS 17+ · Free · No ads · No account · No tracking</p>
+</header>
+
+<p class="lede">ReaMD opens your Obsidian vault — or any folder of Markdown files — straight from iCloud Drive or the Files app. Wikilinks, image embeds, callouts, front-matter tags and math render the way Obsidian's reading view does. Your files are never copied or modified.</p>
+
+<section>
+  <h2>Open a vault, start reading</h2>
+  <ol>
+    <li><strong>Pick your vault folder</strong> — iCloud Drive or On My iPhone, through the system Files picker.</li>
+    <li><strong>Grant access once</strong> — ReaMD remembers it across launches.</li>
+    <li><strong>Read</strong> — progress is remembered for every note. Markdown files sent from other apps open directly too (“Open in ReaMD”).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>It renders like Obsidian's reading view</h2>
+  <ul>
+    <li><strong>Standard Markdown</strong> (CommonMark + GFM): headings, multi-level &amp; task lists, tables, code blocks, quotes, images, page anchors.</li>
+    <li><strong>Obsidian syntax</strong>: [[wikilinks]] with tap-to-preview, ![[image embeds]] with per-image widths, callouts, front-matter title &amp; tags.</li>
+    <li><strong>Math</strong>: <code>$…$</code> and <code>$$…$$</code>.</li>
+    <li><strong>Strictly read-only</strong> — enforced in code; ReaMD never writes to, moves, or renames your notes.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Built for long, comfortable reading</h2>
+  <ul>
+    <li><strong>Progress</strong> remembered per note, down to the exact spot.</li>
+    <li><strong>Outline</strong> with your current section; <strong>search</strong> inside a document with highlighted hits; search the library by note and folder name.</li>
+    <li><strong>Five themes</strong> in light &amp; dark: Paper, Classic, Parchment, Night, Eye-care.</li>
+    <li><strong>Five reading fonts</strong> — including Chinese serif and kai built in (Noto Serif SC, LXGW WenKai). Text size follows your iOS reading size.</li>
+    <li><strong>iPad</strong>: line length stays capped for comfort.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Questions people ask</h2>
+
+  <h3>Will ReaMD modify my notes?</h3>
+  <p>No. ReaMD is strictly read-only and never writes to, copies, or renames your files.</p>
+
+  <h3>Do I need Obsidian Sync or any other sync service?</h3>
+  <p>No. ReaMD reads the vault folder you already have, via iCloud Drive or On My iPhone. There is nothing to set up and no account.</p>
+
+  <h3>Does it work without Obsidian?</h3>
+  <p>Yes. Any folder of <code>.md</code> files works, and single Markdown files sent from other apps open straight in the reader.</p>
+
+  <h3>What does it render?</h3>
+  <p>Standard Markdown (CommonMark + GFM) plus Obsidian-style wikilinks, image embeds, callouts, front-matter tags and inline/block math.</p>
+
+  <h3>Are footnotes supported?</h3>
+  <p>Not yet: footnote references and definitions currently display as plain text, exactly as written.</p>
+
+  <h3>Is it free?</h3>
+  <p>Yes — no ads, no subscriptions, no account, no tracking. The reading experience is free, always.</p>
+
+  <h3>What devices does it support?</h3>
+  <p>iPhone and iPad, on iOS 17 or later.</p>
+</section>
+
+<section lang="zh-CN">
+  <h2>中文简介</h2>
+  <p>ReaMD（Read + MD）是一款免费、只读的 Markdown 阅读器，为在 iPhone / iPad 上舒适地读 Obsidian 库而做：在 App 内选择 iCloud Drive 或「我的 iPhone」里的库文件夹，授权一次长期有效；双链、图片嵌入、提示框、信息头标签、数学公式都按 Obsidian 阅读视图的方式呈现。每篇笔记自动记忆阅读进度，内置中文宋体与楷体（思源宋体、霞鹜文楷）。严格只读：不复制、不修改、不上传任何笔记。无广告、无订阅、无账号、无追踪。</p>
+  <p><strong>需要先配置同步吗？</strong>不需要——ReaMD 直接读你已有的 iCloud Drive 文件夹。<strong>会改动我的笔记吗？</strong>不会，严格只读。</p>
+</section>
+
+<section id="get">
+  <h2>Get ReaMD</h2>
+  <!-- LAUNCH DAY: replace the paragraph below with the App Store link, e.g.
+       <p><a href="APP_STORE_URL">Download ReaMD on the App Store</a></p> -->
+  <p>Coming to the App Store — the download link will appear here on launch day. Meanwhile, browse the <a href="https://github.com/FAKE0704/ReaMD">source on GitHub</a>.</p>
+  <p><a href="store/privacy-policy.html">Privacy Policy · 隐私政策</a></p>
+</section>
+
+</main>
+<footer><p>© 2026 ReaMD</p></footer>
 </body>
 </html>
