@@ -8,18 +8,23 @@
 <link rel="canonical" href="https://fake0704.github.io/ReaMD/">
 <link rel="icon" href="store/icon-1024.png">
 <link rel="apple-touch-icon" href="store/icon-1024.png">
+<meta name="theme-color" content="#fffdf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ReaMD">
 <meta property="og:title" content="ReaMD — Read Your Obsidian Vault on iPhone">
 <meta property="og:description" content="A free, read-only Markdown reader for iPhone & iPad. Wikilinks, image embeds, callouts and math render like Obsidian's reading view. Nothing is copied or modified.">
 <meta property="og:url" content="https://fake0704.github.io/ReaMD/">
-<meta property="og:image" content="https://fake0704.github.io/ReaMD/store/icon-1024.png">
+<meta property="og:image" content="https://fake0704.github.io/ReaMD/assets/og-banner.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ReaMD — Read Your Obsidian Vault on iPhone">
 <meta name="twitter:description" content="A free, read-only Markdown reader for iPhone & iPad. No sync setup, no account, no tracking.">
+<meta name="twitter:image" content="https://fake0704.github.io/ReaMD/assets/og-banner.png">
 
 <script type="application/ld+json">
 {
@@ -81,17 +86,24 @@
   :root { color-scheme: light dark; }
   body {
     font: 16px/1.7 -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
-    max-width: 44rem; margin: 0 auto; padding: 3.5rem 1.25rem 4rem;
+    max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 4rem;
     background: #fffdf9; color: #1d1d1f;
   }
   @media (prefers-color-scheme: dark) {
     body { background: #1c1c1e; color: #e5e5e7; }
     .tagline { color: #d1d1d6; }
     a { color: #7ab8ff; }
+    .shots img { border-color: rgba(255,255,255,.14); }
+    .zhshot { border-color: rgba(255,255,255,.14); }
+    .appicon { box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+  }
+  .appicon {
+    width: 76px; height: 76px; border-radius: 17px; display: block;
+    box-shadow: 0 8px 24px rgba(0,0,0,.18); margin: 0 0 1.1rem;
   }
   h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
   .tagline { font-size: 1.25rem; color: #3c3c43; margin: .25rem 0 .35rem; }
-  .meta { color: #86868b; font-size: .9rem; margin: 0 0 2rem; }
+  .meta { color: #86868b; font-size: .9rem; margin: 0 0 1.8rem; }
   .lede { font-size: 1.05rem; }
   section { margin: 2.5rem 0; }
   h2 { font-size: 1.35rem; margin: 0 0 .9rem; letter-spacing: -.01em; }
@@ -103,6 +115,22 @@
     background: rgba(128,128,128,.14); padding: .1em .35em; border-radius: .3em;
   }
   a { color: #0a66c2; }
+  .shots {
+    display: flex; gap: 18px; overflow-x: auto;
+    padding: 6px 2px 18px; scroll-snap-type: x proximity;
+  }
+  .shots img {
+    width: 252px; aspect-ratio: 1320 / 2868; object-fit: cover; flex: 0 0 auto;
+    border-radius: 30px; border: 1px solid rgba(80,60,30,.16);
+    box-shadow: 0 12px 32px rgba(0,0,0,.14); background: #fff;
+    scroll-snap-align: start;
+  }
+  .shotnote { color: #86868b; font-size: .85rem; margin: .1rem 0 0; }
+  .zhshot {
+    width: 220px; aspect-ratio: 1320 / 2868; object-fit: cover; display: block;
+    border-radius: 26px; border: 1px solid rgba(80,60,30,.16);
+    box-shadow: 0 10px 26px rgba(0,0,0,.12); margin-top: 1.2rem;
+  }
   footer { margin-top: 3rem; color: #86868b; font-size: .85rem; }
 </style>
 </head>
@@ -110,12 +138,25 @@
 <main>
 
 <header>
+  <img class="appicon" src="store/icon-1024.png" alt="ReaMD app icon" width="76" height="76">
   <h1>ReaMD</h1>
   <p class="tagline">A calm, read-only reader for your Obsidian vault, on iPhone.</p>
   <p class="meta">iPhone &amp; iPad · iOS 17+ · Free · No ads · No account · No tracking</p>
 </header>
 
 <p class="lede">ReaMD opens your Obsidian vault — or any folder of Markdown files — straight from iCloud Drive or the Files app. Wikilinks, image embeds, callouts, front-matter tags and math render the way Obsidian's reading view does. Your files are never copied or modified.</p>
+
+<section>
+  <h2>See it read</h2>
+  <div class="shots">
+    <img src="assets/en-hero.jpg" alt="Reading a long note in the sepia theme" loading="lazy">
+    <img src="assets/en-hero-night.jpg" alt="The same note in the night theme" loading="lazy">
+    <img src="assets/en-outline.jpg" alt="Outline navigation over a long document" loading="lazy">
+    <img src="assets/en-search.jpg" alt="In-document search with highlighted hits" loading="lazy">
+    <img src="assets/en-math.jpg" alt="Math formulas rendered like Obsidian" loading="lazy">
+  </div>
+  <p class="shotnote">Real screenshots — sepia &amp; night themes, outline, search, math.</p>
+</section>
 
 <section>
   <h2>Open a vault, start reading</h2>
@@ -176,6 +217,7 @@
   <h2>中文简介</h2>
   <p>ReaMD（Read + MD）是一款免费、只读的 Markdown 阅读器，为在 iPhone / iPad 上舒适地读 Obsidian 库而做：在 App 内选择 iCloud Drive 或「我的 iPhone」里的库文件夹，授权一次长期有效；双链、图片嵌入、提示框、信息头标签、数学公式都按 Obsidian 阅读视图的方式呈现。每篇笔记自动记忆阅读进度，内置中文宋体与楷体（思源宋体、霞鹜文楷）。严格只读：不复制、不修改、不上传任何笔记。无广告、无订阅、无账号、无追踪。</p>
   <p><strong>需要先配置同步吗？</strong>不需要——ReaMD 直接读你已有的 iCloud Drive 文件夹。<strong>会改动我的笔记吗？</strong>不会，严格只读。</p>
+  <img class="zhshot" src="assets/zh-hero.jpg" alt="ReaMD 阅读页（羊皮主题）" loading="lazy">
 </section>
 
 <section id="get">
