@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 表格：Grid 排版，比栏宽时横向滚动；表头加粗，各行之间有分割线，
@@ -12,7 +12,8 @@ struct TableBlockView: View {
     }
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
+        // 右边还有列时右缘渐隐一下（见 `OverflowingScroll`）
+        OverflowingScroll(tint: style.theme.background) {
             Grid(alignment: .leading, horizontalSpacing: 18, verticalSpacing: 8) {
                 GridRow {
                     ForEach(0..<columnCount, id: \.self) { column in
@@ -44,6 +45,10 @@ struct TableBlockView: View {
                 .inline(row[column], fontSize: style.smallSize, weight: header ? .bold : .regular)
             : Text("")
         text
+            // 第一列限到阅读栏的一半、允许换行：第一列一长就把别的列全顶到屏幕外，读者不知道右边还有（12-23 前端评审）
+            // 评审建议把第一列限到半栏宽并换行：没做。横向滚动区里 Grid 按理想尺寸量格子，限宽后要么截成「…」、
+            // 要么行高不跟着长（12-23 两种都试过，截图在 .build/证据-12-23/shots/wide-*.png）；
+            // 「不知道右边还有」由右缘的渐隐提示（见 `OverflowingScroll`）解决
             .gridCellAnchor(anchor(for: column))
             .padding(.vertical, 2)
     }

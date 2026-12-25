@@ -14,7 +14,7 @@ enum SampleDocument {
     title: 欢迎使用 ReaMD
     ---
 
-    一款**轻量、美观**的 Markdown 阅读器。右上角的按钮切换主题，底部滑杆调节字号。
+    一款**轻量、美观**的 Markdown 阅读器。右上角的 AA 按钮打开外观面板，主题、字体、字号都在那里调。
 
     ## 这份文档里有什么
 
@@ -74,7 +74,7 @@ enum SampleDocument {
     title: Welcome to ReaMD
     ---
 
-    A **light, beautiful** Markdown reader. The button in the top-right switches themes; the slider at the bottom adjusts the text size.
+    A **light, beautiful** Markdown reader. The AA button in the top-right opens the appearance panel — themes, fonts and text size all live there.
 
     ## What is inside
 

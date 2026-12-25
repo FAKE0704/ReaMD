@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// `[InlineNode]` → `AttributedString`：字体、删除线、链接都在这里落成。

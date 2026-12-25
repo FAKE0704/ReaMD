@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 一篇笔记的正文，可以只取某个标题下面那一段：读了、解析了再显示，读不出来给个占位。

@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 引用：左侧 3pt 强调色竖条，里面是完整的块，列表、代码、嵌套引用都可以有。

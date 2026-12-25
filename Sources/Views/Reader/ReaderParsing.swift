@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 
 /// 阅读页解析笔记的入口。
 enum ReaderParsing {

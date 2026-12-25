@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 一个块级元素的视图。容器块（引用、提示框、列表）在这里递归下去，
@@ -60,8 +60,8 @@ extension MarkdownBlock {
     }
 }
 
-/// 标题：字号按级别缩放，加粗，字体跟正文同一族（12-22 用户定的：换字体连标题一起换）。
-/// 上方的留白由外面的容器给。
+/// 标题：字号按级别缩放，字重按级别分三档（见 `ReaderStyle.headingWeight`），多行的行距比正文紧，
+/// 字体跟正文同一族（12-22 用户定的：换字体连标题一起换）。上方的留白由外面的容器给。
 private struct HeadingView: View {
     let level: Int
     let inlines: [InlineNode]
@@ -70,8 +70,10 @@ private struct HeadingView: View {
     private var size: CGFloat { style.headingSize(level) }
 
     var body: some View {
-        style.inline(inlines, fontSize: size, weight: .bold)
-            .font(style.fontSet.font(cjk: false, size: size, weight: .bold, italic: false))
+        // 字体（含中文那一族）在 inline 里已按「中文/其它」逐段配好；这里再挂一个视图级的 .font()
+        // 反而把西文那族盖到整条标题上（12-22 之前就是这么把中文盖掉的），所以不再设字体
+        style.inline(inlines, fontSize: size, weight: style.headingWeight(level))
+            .lineSpacing(style.headingLineSpacing(level))
             .foregroundStyle(style.theme.foreground)
     }
 }

@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 private struct ContentHeightKey: PreferenceKey {
@@ -12,22 +12,32 @@ private struct ContentHeightKey: PreferenceKey {
 private struct InPageSearchField: View {
     @Binding var text: String
     var focus: FocusState<Bool>.Binding
+    /// 按阅读主题着色：强调色、文字色、底色都跟主题走，不用系统的蓝色（12-23 前端评审 P0）
+    let theme: ReadingTheme
     let onClose: () -> Void
 
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(theme.secondary)
             TextField("搜索本文", text: $text)
                 .textFieldStyle(.plain)
+                .foregroundStyle(theme.foreground)
                 .submitLabel(.done)
                 .onSubmit(onClose)
                 .accessibilityIdentifier("in-page-search")
-            Button("完成", action: onClose)
-                .accessibilityIdentifier("close-in-page-search")
+            // 按钮能点的范围就是标签的大小：「完成」两个字只有二十来点高，撑到 44（评审：小点击区）
+            Button(action: onClose) {
+                Text("完成")
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .accessibilityIdentifier("close-in-page-search")
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 9)
+        .padding(.vertical, 2)
+        .background(theme.background)
+        .tint(theme.accent)
         .task {
             // 菜单收起、条子放稳了再拉键盘
             try? await Task.sleep(for: .seconds(0.15))
@@ -70,6 +80,8 @@ struct ReaderView: View {
     /// 读者换过图片文件夹以后加一：正文跟着重排一遍，图片才按新的文件夹找
     @State private var imageFolderVersion = 0
     @State private var showOutline = false
+    /// 外观面板（顶栏 AA）
+    @State private var showingAppearance = false
     /// 文内搜索：正在搜、搜的词、每一处、现在在第几处
     @State private var searching = false
     @FocusState private var searchFieldFocused: Bool
@@ -281,14 +293,28 @@ struct ReaderView: View {
             .padding(.leading, 16)
             .padding(.bottom, 8)
         }
+        // 进度胶囊浮在右下角：底栏 12-23 撤了（只剩这一条被动信息，不值得占一整条工具栏）。
+        // 沉浸、搜索的时候不显示（界面测试拿它当「工具栏在不在」的信号，预览开着时也留着）；不响应点击，
+        // 点到它底下的正文照样是切换沉浸阅读
+        .overlay(alignment: .bottomTrailing) {
+            if !chromeHidden, !searching {
+                ReaderProgressChip(scroll: scroll, theme: theme)
+                    .padding(.trailing, 12)
+                    .padding(.bottom, 8)
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
         .background(theme.background.ignoresSafeArea())
         .navigationTitle(parsed?.metadata.title ?? document.name)
         .navigationBarTitleDisplayMode(.inline)
         // 沉浸阅读：点一下正文，工具栏全部让开，再点一下回来
-        .toolbar(chromeHidden ? .hidden : .automatic, for: .navigationBar, .bottomBar)
+        .toolbar(chromeHidden ? .hidden : .automatic, for: .navigationBar)
         .statusBarHidden(chromeHidden)
-        .toolbarBackground(theme.background, for: .navigationBar, .bottomBar)
-        .toolbarColorScheme(colorSchemeOverride, for: .navigationBar, .bottomBar)
+        .toolbarBackground(theme.background, for: .navigationBar)
+        .toolbarColorScheme(colorSchemeOverride, for: .navigationBar)
+        // 顶栏的图标、「完成」也在正文那串修饰符之外（它们挂在 toolbar 上，不是 ScrollView 的后代）：强调色在这里给
+        .tint(theme.accent)
         .toolbar {
             // 阅读页盖在别的页面上的时候，左边给一个「完成」；从书库列表点进来的没有它，用系统的返回键
             ToolbarItem(placement: .navigationBarLeading) {
@@ -307,43 +333,26 @@ struct ReaderView: View {
                         .accessibilityLabel(String(localized: "搜索"))
                         .accessibilityIdentifier("open-in-page-search")
                 }
-                Menu {
-                    Section("主题") {
-                        ForEach(ThemeCatalog.all) { t in
-                            Button { themeID = t.id } label: {
-                                Label(t.name, systemImage: themeID == t.id ? "checkmark" : "circle.fill")
-                            }
-                        }
-                        if ThemeCatalog.all.first(where: { $0.id == themeID })?.switchesWithSystem == true {
-                            Toggle("跟随系统深浅色", isOn: $themeFollowsSystem)
-                        }
-                    }
-                    Section("字体") {
-                        ForEach(ReaderFontSet.catalog) { f in
-                            Button { fontID = f.id } label: {
-                                Label(f.name, systemImage: fontID == f.id ? "checkmark" : "circle.fill")
-                            }
-                        }
-                    }
-                    Section("字号") {
-                        Button { fontSize = max(13, fontSize - 1) } label: { Label("小一号", systemImage: "textformat.size.smaller") }
-                        Button { fontSize = min(28, fontSize + 1) } label: { Label("大一号", systemImage: "textformat.size.larger") }
-                    }
-                } label: {
-                    Text("AA")
-                }
-                .accessibilityIdentifier("appearance-menu")
+                // 低频的外观收进 AA：点开是半高的面板（见 `AppearanceSheet`），底下正文露着一半、实时预览。
+                // 原来是 11 项的菜单，连当前字号都看不见（12-23 前端评审）
+                Button { showingAppearance = true } label: { Text("AA") }
+                    .accessibilityIdentifier("appearance-menu")
             }
-            // 底栏只剩进度这一条被动信息，居中；字号滑杆撤了（设一次就不再动，霸着底栏不值得）
-            ToolbarItemGroup(placement: .bottomBar) {
-                Spacer()
-                ReaderProgressLabel(scroll: scroll)
-                Spacer()
+            // 标题归文档：正文自己的标题（第一块是一级标题时）还在屏幕上，导航栏里就不重复一遍；它滚出去了才淡进来。
+            // `navigationTitle` 照旧设给系统（返回键上的字、VoiceOver），这里只管看得见的那一份
+            ToolbarItem(placement: .principal) {
+                ReaderTitle(title: parsed?.metadata.title ?? document.name, scroll: scroll,
+                            hasOwnTitle: parsed?.blocks.first?.headingLevel == 1)
             }
         }
         .sheet(isPresented: $showOutline, onDismiss: applyPendingScroll) {
             OutlineSheet(outline: parsed?.outline ?? [], theme: theme, current: currentSection) { path in dismissSheet(to: path) }
                 .presentationDetents([.medium, .large])
+        }
+        // 外观面板直接绑 AppStorage 的那几个键：面板里改了，底下的正文立刻重排
+        .sheet(isPresented: $showingAppearance) {
+            AppearanceSheet(themeID: $themeID, themeFollowsSystem: $themeFollowsSystem, fontID: $fontID, fontSize: $fontSize,
+                             theme: theme, systemDark: systemScheme == .dark) { showingAppearance = false }
         }
         // 文内搜索：点菜单里的「搜索」出输入条（输入条本身见 `InPageSearchField` 的说明）
         .dormantSearch()
@@ -359,7 +368,7 @@ struct ReaderView: View {
                 hits = []
             }
         }
-        .onChange(of: showOutline || searching || external != nil || fullScreenImage != nil) { _, covered in
+        .onChange(of: showOutline || showingAppearance || searching || external != nil || fullScreenImage != nil) { _, covered in
             // 大纲、搜索、网页、全屏的图片盖上来的时候，预览收起
             if covered { peek = nil }
         }
@@ -391,6 +400,8 @@ struct ReaderView: View {
                             // 行高只由内容决定：惰性栈给行的高度提议可能是估值，
                             // 引用里的竖条、代码块这类可伸缩的子视图会跟着估值撑开或压扁
                             .fixedSize(horizontal: false, vertical: true)
+                            // 第一块是文档自己的一级标题时，记它的下沿：导航栏里的标题看它还在不在屏幕上（见 `ReaderTitle`）
+                            .modifier(OwnTitleFrame(scroll: index == 0 && block.headingLevel == 1 ? scroll : nil))
                     }
                 }
                 .padding(.horizontal, 22)
@@ -409,6 +420,8 @@ struct ReaderView: View {
             }
             // 坐标空间的名字被 `scrollOffsetAnchor()` 写死了，改名要一起改
             .coordinateSpace(name: "scroll")
+            // 底下的最后一行要能滚到右下角进度胶囊的上面（胶囊浮在正文上，见下面的 overlay）
+            .contentMargins(.bottom, 24, for: .scrollContent)
             .foregroundStyle(theme.foreground)
             .tint(theme.accent)
             // 主题自带的深浅色也作用到正文里的系统语义色（分割线、占位图）
@@ -433,16 +446,15 @@ struct ReaderView: View {
             // 文内搜索的输入条贴在顶部（`InPageSearchField` 的说明）
             .safeAreaInset(edge: .top, spacing: 0) {
                 if searching {
-                    InPageSearchField(text: $searchText, focus: $searchFieldFocused) { searching = false }
-                        .background(theme.background)
-                        .overlay(alignment: .bottom) { Divider() }
+                    InPageSearchField(text: $searchText, focus: $searchFieldFocused, theme: theme) { searching = false }
+                        .overlay(alignment: .bottom) { Divider().overlay(theme.secondary.opacity(0.2)) }
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
             // 搜索时贴在底部的窄条。放在安全区里：键盘弹出来，它就贴到键盘上面去
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if searching {
-                    SearchBar(count: hits.count, index: hitIndex) { delta in step(delta) }
+                    SearchBar(count: hits.count, index: hitIndex, theme: theme) { delta in step(delta) }
                 }
             }
             // 点一下正文，切换沉浸阅读；预览开着的时候，点正文是把预览收起来
@@ -768,29 +780,92 @@ struct ReaderView: View {
 }
 
 /// 文内搜索时贴在底部的一窄条：上一处、第几处共几处、下一处。没有命中时两个按钮按不动。
+/// 底色是主题的纸色、按钮是主题的强调色——原来用系统的 `.bar` 材质和蓝色，羊皮深色下像两套界面拼在一起（12-23 前端评审 P0）。
 private struct SearchBar: View {
     let count: Int
     let index: Int
+    let theme: ReadingTheme
     let onStep: (Int) -> Void
 
     var body: some View {
         HStack(spacing: 22) {
-            Button { onStep(-1) } label: { Image(systemName: "chevron.up") }
+            Button { onStep(-1) } label: { chevron("chevron.up") }
                 .disabled(count == 0)
                 .accessibilityLabel(String(localized: "上一处"))
             Text(count == 0 ? String(localized: "0 处") : String(localized: "\(index + 1) / \(count) 处"))
                 .font(.subheadline.monospacedDigit())
+                .foregroundStyle(theme.secondary)
                 .frame(minWidth: 84)
                 .accessibilityIdentifier("search-count")
-            Button { onStep(1) } label: { Image(systemName: "chevron.down") }
+            Button { onStep(1) } label: { chevron("chevron.down") }
                 .disabled(count == 0)
                 .accessibilityLabel(String(localized: "下一处"))
         }
         .buttonStyle(.borderless)
-        .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
-        .background(.bar)
+        .background(theme.background)
+        .overlay(alignment: .top) { Rectangle().fill(theme.secondary.opacity(0.2)).frame(height: 1) }
+        .tint(theme.accent)
     }
+
+    /// 上下两处的箭头：图标本身只有十来点大，整个 44 点的方块都能点
+    private func chevron(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+/// 导航栏里看得见的那份标题。正文自己的一级标题还在屏幕上时它是透明的，下沿越过可视顶边后 24 点内淡到实。
+/// 单独成一个视图：它只依赖滚动位置，滚动时重画的只有它（见 `ReaderScrollCoordinator` 的说明）。
+private struct ReaderTitle: View {
+    let title: String
+    let scroll: ReaderScrollCoordinator
+    /// 第一块是不是一级标题；不是就一直显示
+    let hasOwnTitle: Bool
+
+    var body: some View {
+        Text(title)
+            .lineLimit(1)
+            .opacity(opacity)
+            // 标题的无障碍名由 `navigationTitle` 给，这里只管看得见的
+            .accessibilityHidden(true)
+    }
+
+    private var opacity: Double {
+        guard hasOwnTitle, scroll.ownTitleBottom > 0 else { return hasOwnTitle ? 0 : 1 }
+        return min(1, max(0, (scroll.offset - scroll.ownTitleBottom) / 24))
+    }
+}
+
+/// 把自己（第一块）在正文坐标里的下沿报给滚动协调，导航栏的标题看它在不在屏幕上（见 `ReaderTitle`）。
+/// 不是第一块、或第一块不是标题时 `scroll` 是 nil，什么都不做。
+private struct OwnTitleFrame: ViewModifier {
+    let scroll: ReaderScrollCoordinator?
+
+    func body(content: Content) -> some View {
+        if let scroll {
+            if #available(iOS 18.0, *) {
+                content.onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(ReaderLayout.contentSpace)).maxY } action: { _, bottom in
+                    scroll.ownTitleBottom = bottom
+                }
+            } else {
+                content.background {
+                    GeometryReader { g in
+                        Color.clear.preference(key: OwnTitleKey.self, value: g.frame(in: .named(ReaderLayout.contentSpace)).maxY)
+                    }
+                }
+                .onPreferenceChange(OwnTitleKey.self) { scroll.ownTitleBottom = $0 }
+            }
+        } else {
+            content
+        }
+    }
+}
+
+private struct OwnTitleKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// iOS 18 起可以按坐标直接滚到正文里的某一点；更早的系统上这个修饰符什么都不做。

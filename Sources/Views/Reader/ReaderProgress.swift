@@ -1,5 +1,5 @@
 import Foundation
-import MarkReaderCore
+import ReaMDCore
 
 /// 阅读进度：比例怎么算，每篇读到哪存在哪。`ReaderView` 只管什么时候读、什么时候写。
 enum ReaderProgress {

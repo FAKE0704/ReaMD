@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 列表：符号按嵌套深度轮换；项的第一段排在符号右边，

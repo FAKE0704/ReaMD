@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 大纲抽屉：按层级缩进列出所有标题，点一项滚到那个标题。现在读到的章节标出来，打开时滚到它。

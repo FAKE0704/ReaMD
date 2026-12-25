@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftMath
 import UIKit
 
-/// 数学公式的排版，用的是 SwiftMath（iosMath 的 Swift 移植）。解析在 `MarkReaderCore` 里做，这里只管把 LaTeX 排成图。
+/// 数学公式的排版，用的是 SwiftMath（iosMath 的 Swift 移植）。解析在 `ReaMDCore` 里做，这里只管把 LaTeX 排成图。
 /// 界面那边只认这一个类型。
 ///
 /// 公式都是用 SwiftMath 的 `MTMathImage` 排版、出图：行内的嵌在文字里，基线对着文字的基线（`InlineText.text`）；

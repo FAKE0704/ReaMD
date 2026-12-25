@@ -5,8 +5,8 @@ import UIKit
 /// 标题跟正文同一族（12-22 用户定的：换字体连标题一起换），代码块保持等宽不跟。
 ///
 /// 西文可以点名（Georgia、Iowan 这类），也可以走系统设计（圆体、衬线 New York）；
-/// 中文点名宋体、楷体——它们只有真机才带，模拟器和被裁过的机器上探测不到，
-/// 就按链条落到下一族，最后落回系统默认（苹方）。探测一次、按 id 缓存。
+/// 中文点名宋体、楷体——iOS 上没有这两种系统字体，用的是随包带的子集
+/// （思源宋体、霞鹜文楷，见 `EmbeddedFonts`）。探测一次、按 id 缓存。
 struct ReaderFontSet: Identifiable, Equatable {
     let id: String
     /// 菜单里显示的名字
@@ -34,22 +34,22 @@ struct ReaderFontSet: Identifiable, Equatable {
     static let system = ReaderFontSet(id: "system", name: String(localized: "默认"),
                                       latinFamily: nil, latinFallbacks: [], latinDesign: .default,
                                       cjkFamily: nil, cjkFallbacks: [])
-    /// 宋体正文，西文 Georgia（真机上都有；模拟器上落到 New York/苹方）
+    /// 宋体正文，中文用随包的思源宋体子集，西文 Georgia
     static let songti = ReaderFontSet(id: "songti", name: String(localized: "宋体"),
                                       latinFamily: "Georgia", latinFallbacks: ["New York", "Baskerville"], latinDesign: .serif,
-                                      cjkFamily: "Songti SC", cjkFallbacks: ["宋体-简", "STSong"])
-    /// 楷体正文，西文 Georgia
+                                      cjkFamily: "Noto Serif SC", cjkFallbacks: [])
+    /// 楷体正文，中文用随包的霞鹜文楷子集，西文 Georgia
     static let kaiti = ReaderFontSet(id: "kaiti", name: String(localized: "楷体"),
                                      latinFamily: "Georgia", latinFallbacks: ["New York", "Baskerville"], latinDesign: .serif,
-                                     cjkFamily: "Kaiti SC", cjkFallbacks: ["楷体-简", "STKaiti"])
+                                     cjkFamily: "LXGW WenKai", cjkFallbacks: [])
     /// 圆体：西文 SF Rounded；系统没有中文圆体，中文落回苹方
     static let rounded = ReaderFontSet(id: "rounded", name: String(localized: "圆体"),
                                        latinFamily: nil, latinFallbacks: [], latinDesign: .rounded,
                                        cjkFamily: nil, cjkFallbacks: [])
-    /// 书籍：西文 Iowan Old Style（比 Georgia 更圆的书卷气）+ 宋体中文
+    /// 书籍：西文 Iowan Old Style（比 Georgia 更圆的书卷气）+ 思源宋体中文（和宋体同一份子集）
     static let book = ReaderFontSet(id: "book", name: String(localized: "书卷"),
                                     latinFamily: "Iowan Old Style", latinFallbacks: ["Georgia", "Palatino"], latinDesign: .serif,
-                                    cjkFamily: "Songti SC", cjkFallbacks: ["宋体-简", "STSong"])
+                                    cjkFamily: "Noto Serif SC", cjkFallbacks: [])
 
     /// 按 id 取一套；存的 id 认不出（删版）就回默认
     static func set(id: String) -> ReaderFontSet {
@@ -106,6 +106,19 @@ struct ReaderFontSet: Identifiable, Equatable {
     }
 
     // MARK: 按文字分段
+
+    /// 一整条字符串按「中文/其它」分段配好字体，给只有纯字符串的地方用
+    /// （提示框标题、预览卡的笔记名这类；正文和标题走 `InlineText` 的逐节点分段）。
+    /// 一整条 `Text` 只挂得上一个字体，混排的串里西文段落会用到中文族自带的拉丁字形——这些地方够用。
+    func attributed(_ string: String, size: CGFloat, weight: Font.Weight = .regular) -> AttributedString {
+        var out = AttributedString()
+        for segment in Self.segments(of: string) {
+            var piece = AttributedString(segment.text)
+            piece.font = font(cjk: segment.cjk, size: size, weight: weight, italic: false)
+            out += piece
+        }
+        return out
+    }
 
     /// 把一段文字按「中文 / 其它」切开，中文用中文那一族、其它用西文那一族。
     /// 按字素簇（Character）分，不会把 emoji 这类多标量组合撕开；簇的归属看它第一个标量。

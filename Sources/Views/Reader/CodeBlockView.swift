@@ -20,7 +20,8 @@ struct CodeBlockView: View {
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
-            ScrollView(.horizontal, showsIndicators: false) {
+            // 右边还有代码时右缘渐隐一下（见 `OverflowingScroll`）
+            OverflowingScroll(tint: style.theme.codeBackground) {
                 codeText
                     .font(.system(size: style.codeSize, design: .monospaced))
                     .textSelection(.enabled)

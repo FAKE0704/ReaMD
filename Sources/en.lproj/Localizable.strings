@@ -5,12 +5,15 @@
 "更换库文件夹…" = "Change Vault Folder…";
 "关闭这个库" = "Close This Vault";
 "库选项" = "Vault Options";
-"搜索笔记名或文件夹" = "Search note and folder names";
+"按笔记名或所在文件夹搜索" = "Search note or folder names";
 "库里没有笔记" = "No Notes Here";
 "这个文件夹里没有 Markdown 文件" = "There are no Markdown files in this folder.";
 "最近阅读" = "Recently Read";
+"继续阅读" = "Keep Reading";
+"查看全部（%lld）" = "Show All (%lld)";
+"收起最近阅读" = "Show Fewer";
 "全部笔记" = "All Notes";
-"搜索结果" = "Search Results";
+"%lld 个结果" = "%lld Results";
 "库根目录" = "Vault Root";
 
 /* 书库首页 */
@@ -49,6 +52,9 @@
 "字号" = "Text Size";
 "小一号" = "Smaller";
 "大一号" = "Larger";
+"外观" = "Appearance";
+"右边还有内容，可以横向滚动" = "More to the right — scrolls sideways";
+"还原默认" = "Reset to Defaults";
 "0 处" = "0 results";
 "%lld / %lld 处" = "%lld / %lld results";
 "上一处" = "Previous Match";

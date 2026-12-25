@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 提示框：带颜色的圆角块，顶上一行图标和标题，下面是框里的内容。
@@ -68,8 +68,8 @@ struct CalloutView: View {
         HStack(spacing: 8) {
             Image(systemName: look.icon)
                 .foregroundStyle(look.color)
-            Text(callout.title ?? look.title)
-                .font(style.fontSet.font(cjk: false, size: style.fontSize, weight: .semibold, italic: false))
+            // 标题可能是中文（或混着中文）：按「中文/其它」分段配字体，中文跟正文那族（12-22 修）
+            Text(style.fontSet.attributed(callout.title ?? look.title, size: style.fontSize, weight: .semibold))
                 .foregroundStyle(Color.primary)
             Spacer()
             if isFoldable {

@@ -1,5 +1,5 @@
 import Foundation
-import MarkReaderCore
+import ReaMDCore
 import Observation
 
 /// 库文件夹：选一次、授权一次，之后每次启动直接进这个库。
@@ -17,8 +17,8 @@ final class VaultStore {
         case open
     }
 
-    private static let key = "markreader.vault.v1"
-    private static let historyKey = "markreader.reading-history.v1"
+    private static let key = "reamd.vault.v1"
+    private static let historyKey = "reamd.reading-history.v1"
     private let defaults: UserDefaults
     /// 记住的授权
     private var saved: SavedVault?
@@ -49,6 +49,7 @@ final class VaultStore {
     private var generation = 0
 
     init(defaults: UserDefaults = .standard) {
+        StorageKeys.migrateOldNames(defaults)
         self.defaults = defaults
         let saved = defaults.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(SavedVault.self, from: $0) }
         self.saved = saved
@@ -96,6 +97,48 @@ final class VaultStore {
     var recentNotes: [VaultNote] {
         guard let key = historyKey else { return [] }
         return history.recentNotes(in: key).compactMap { notesByPath[$0] }
+    }
+
+    /// 最近读过的一篇：笔记和打开的时间
+    struct RecentEntry: Identifiable, Equatable {
+        let note: VaultNote
+        let openedAt: Date
+        var id: UUID { note.id }
+    }
+
+    /// 最近读过的笔记带着打开的时间，最近读的在前；已经不在库里的不列
+    var recentEntries: [RecentEntry] {
+        guard let key = historyKey else { return [] }
+        return history.recentEntries(in: key).compactMap { entry in notesByPath[entry.note].map { RecentEntry(note: $0, openedAt: entry.openedAt) } }
+    }
+
+    /// 继续阅读的那一篇：最近读过、而且有记下的阅读位置的（读到底会把位置清掉，读完的不算）。没有是 nil
+    func continuingNote(positionsRaw: String) -> VaultNote? {
+        recentNotes.first { ReaderProgress.Store.position(of: $0.id, in: positionsRaw) != nil }
+    }
+
+    /// 文件树里展开着的文件夹（相对库根目录的路径），按库记住、跨启动保留（见 `VaultUIState`）
+    private(set) var expanded: Set<String> = []
+
+    /// 展开或收起一个文件夹，记进这个库的状态
+    func setFolder(_ folder: String, expanded open: Bool) {
+        if open { expanded.insert(folder) } else { expanded.remove(folder) }
+        guard let key = historyKey else { return }
+        VaultUIState.Store.save(VaultUIState(expanded: expanded), vault: key, to: defaults)
+    }
+
+    /// 库打开后：把它上次展开着的文件夹找回来，库里已经没有的不再留
+    private func restoreExpandedState() {
+        guard let key = historyKey else { return }
+        var folders: Set<String> = []
+        func collect(_ entries: [VaultEntry]) {
+            for entry in entries where entry.isFolder {
+                folders.insert(entry.path)
+                collect(entry.children ?? [])
+            }
+        }
+        collect(tree)
+        expanded = VaultUIState.Store.load(defaults, vault: key).expanded.intersection(folders)
     }
 
     /// 阅读页里解析双链用：从 `note` 这篇出发，目标落到哪篇笔记、哪个标题；库里没有就是 `nil`
@@ -167,6 +210,7 @@ final class VaultStore {
         root = opened.root
         accessing = opened.accessing
         show(opened.scan)
+        restoreExpandedState()
         state = .open
         loadAliases()
     }
@@ -223,6 +267,7 @@ final class VaultStore {
         if accessing { root?.stopAccessingSecurityScopedResource() }
         accessing = false
         root = nil
+        expanded = []
         show(VaultScan(files: [], notes: []))
     }
 }

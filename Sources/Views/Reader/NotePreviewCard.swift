@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 点了指向别的笔记的链接以后弹出来的预览（见 `NotePreviewCard`）
@@ -39,13 +39,12 @@ struct NotePreviewCard: View {
                     .font(.system(size: style.fontSize))
                     .foregroundStyle(theme.secondary)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(link.note.name)
-                        .font(style.fontSet.font(cjk: false, size: style.fontSize, weight: .semibold, italic: false))
+                    // 笔记名和副行都可能是中文：按「中文/其它」分段配字体，中文跟正文那族（12-22 修）
+                    Text(style.fontSet.attributed(link.note.name, size: style.fontSize, weight: .semibold))
                         .foregroundStyle(theme.foreground)
                         .lineLimit(2)
                     if let detail = Self.detail(of: link) {
-                        Text(detail)
-                            .font(style.fontSet.font(cjk: false, size: style.smallSize, weight: .regular, italic: false))
+                        Text(style.fontSet.attributed(detail, size: style.smallSize))
                             .foregroundStyle(theme.secondary)
                             .lineLimit(1)
                     }
@@ -55,7 +54,8 @@ struct NotePreviewCard: View {
                     Image(systemName: "xmark")
                         .font(.system(size: style.smallSize, weight: .semibold))
                         .foregroundStyle(theme.secondary)
-                        .frame(width: 34, height: 34)
+                        // 44×44 的点击区（原 34；评审：预览卡的关闭钮太小）
+                        .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

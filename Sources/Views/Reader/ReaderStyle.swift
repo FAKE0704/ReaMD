@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 阅读页的排版参数：主题 + 字号，以及由字号推导出来的各级字号和间距。
@@ -39,6 +39,8 @@ struct ReaderStyle {
 
     /// 正文行距
     var lineSpacing: CGFloat { fontSize * 0.45 }
+    /// 多行标题的行距：比正文紧得多，两行标题才像一个标题（原来没设，走系统默认；12-23 前端评审）
+    func headingLineSpacing(_ level: Int) -> CGFloat { headingSize(level) * 0.18 }
     /// 顶层块之间、引用和提示框里子块之间的距离
     var blockSpacing: CGFloat { fontSize * 0.8 }
     /// 紧跟在标题后面的那一块离标题多近：比块间距小，标题才和它管的内容贴在一起
@@ -62,9 +64,20 @@ struct ReaderStyle {
         return fontSize * ratios[min(max(level, 1), ratios.count) - 1]
     }
 
-    /// 标题上方额外留的空，级别越低越少：标题前比标题后宽松
+    /// 各级标题的字重：一二级 Bold、三四级 Semibold、五六级 Medium（12-23 前端评审：五六级和正文同字号，光靠字号分不开）。
+    /// 注意随包的中文字体只有 Regular、Bold 两个字重，Semibold/Medium 会被 CoreText 吸附到其中一端——
+    /// 所以五六级同时靠 `headingSpace` 的间距区分，不能只靠字重
+    func headingWeight(_ level: Int) -> Font.Weight {
+        switch min(max(level, 1), 6) {
+        case 1, 2: return .bold
+        case 3, 4: return .semibold
+        default: return .medium
+        }
+    }
+
+    /// 标题上方额外留的空，级别越低越少：标题前比标题后宽松。五六级那一档再紧一点，和正文贴得更近、像小标题
     func headingSpace(_ level: Int) -> CGFloat {
-        let ratios: [CGFloat] = [1.3, 0.95, 0.7]
+        let ratios: [CGFloat] = [1.3, 0.95, 0.7, 0.55]
         return fontSize * ratios[min(max(level, 1), ratios.count) - 1]
     }
 

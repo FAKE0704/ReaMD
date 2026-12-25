@@ -1,4 +1,4 @@
-name: MarkReader
+name: ReaMD
 options:
   bundleIdPrefix: com.genshu
   # 开发语言是中文：键（代码里的字面量）本身就是中文兜底，英文在 Sources/en.lproj 里
@@ -7,8 +7,8 @@ options:
     iOS: "17.0"
   createIntermediateGroups: true
 packages:
-  MarkReaderCore:
-    path: ./Packages/MarkReaderCore
+  ReaMDCore:
+    path: ./Packages/ReaMDCore
   # 数学公式的排版。工程文件不进 git，版本钉在这儿。
   SwiftMath:
     url: https://github.com/mgriebling/SwiftMath
@@ -20,12 +20,12 @@ settings:
     DEVELOPMENT_TEAM: U3A8A4CU86
     CODE_SIGN_STYLE: Automatic
 targets:
-  MarkReader:
+  ReaMD:
     type: application
     platform: iOS
     sources: [Sources]
     dependencies:
-      - package: MarkReaderCore
+      - package: ReaMDCore
       - package: SwiftMath
     postBuildScripts:
       # SwiftMath 的字体包里 12 套字体约 8.3 MB，App 只用默认的 Latin Modern（和 Obsidian 里 MathJax 的默认字体是同一副），
@@ -57,7 +57,7 @@ targets:
           fi
     settings:
       base:
-        # xcodegen 2.46 没有 target 级的 bundleId 键了，写在那里会被忽略、变成 com.genshu.MarkReader
+        # xcodegen 2.46 没有 target 级的 bundleId 键了，写在那里会被忽略、变成 com.genshu.ReaMD
         PRODUCT_BUNDLE_IDENTIFIER: com.genshu.markreader
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
@@ -73,7 +73,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         UIFileSharingEnabled: true
         # 认领 Markdown 文档。声明了它，文件 App、微信、Safari 下载、AirDrop 里选「用 ReaMD 打开」才列得出 ReaMD，
-        # 系统才知道送 .md 过来（见 `MarkReaderApp` 的 `onOpenURL`）。
+        # 系统才知道送 .md 过来（见 `ReaMDApp` 的 `onOpenURL`）。
         # 只认领 .md 和 .markdown。纯文本（.txt）不认：换行规则不一样，候选池里写明现在不做。
         CFBundleDocumentTypes:
           - CFBundleTypeName: Markdown 文档
@@ -97,8 +97,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # 这里不再写 NSAppleMusicUsageDescription：app 不碰音乐库，原来写的是空字符串，Xcode 构建时报
         # 「must be a non-empty string」。app 不申请任何权限，所以没有用途说明要写。
-  # 界面测试包：测 MarkReader，用 Debug 构建（测试靠的 `-reamd.vault` 和调试标签都是 Debug 才有）
-  MarkReaderUITests:
+  # 界面测试包：测 ReaMD，用 Debug 构建（测试靠的 `-reamd.vault` 和调试标签都是 Debug 才有）
+  ReaMDUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
@@ -106,31 +106,31 @@ targets:
         # 夹具是测试进程从磁盘上读的，不打进测试包；说明文档也不用
         excludes: ["Fixtures/**", "README.md"]
     dependencies:
-      - target: MarkReader
+      - target: ReaMD
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.genshu.markreader.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: MarkReader
+        TEST_TARGET_NAME: ReaMD
 schemes:
   # 日常开发用它：Debug 构建，带调试器。写了 schemes 之后 xcodegen 不再自动生成 scheme，所以默认的也要写出来。
-  MarkReader:
+  ReaMD:
     build: &app
       targets:
-        MarkReader: all
+        ReaMD: all
   # 真机上量「从点图标到能读」时选它：Debug 构建没开优化，启动和排版都慢，比不出真实差距。
-  MarkReader-Release:
+  ReaMD-Release:
     build: *app
     run:
       config: Release
       debugEnabled: false
   # 跑界面测试用它：只有测试动作，Debug 构建。上面两个 scheme 不带测试包，和原来一样。
-  MarkReader-UITests:
+  ReaMD-UITests:
     build:
       targets:
-        MarkReader: [test]
-        MarkReaderUITests: [test]
+        ReaMD: [test]
+        ReaMDUITests: [test]
     test:
       config: Debug
       targets:
-        - MarkReaderUITests
+        - ReaMDUITests

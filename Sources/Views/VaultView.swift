@@ -1,7 +1,7 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
-/// 库首页：最近读过的笔记，加上按文件夹排开的文件树；搜索时换成按笔记名筛出的一列。
+/// 库首页：顶上是「继续阅读」和最近读过的几篇，下面是按文件夹排开的文件树；搜索时换成按笔记名或所在文件夹筛出的一列。
 /// 点开即读；读过的笔记一篇篇压在导航栈上，返回键回到上一篇。阅读页里点双链也往这个栈上压。
 struct VaultView: View {
     @Environment(VaultStore.self) private var vault
@@ -9,14 +9,18 @@ struct VaultView: View {
     /// 最近阅读的每一行带着读到百分之几
     @AppStorage("reader.positions") private var positionsRaw = "{}"
     @State private var query = ""
+    /// 搜索的结果；`searched` 是算出它时的词，和 `query` 不一样说明还在等（见 `task(id:)`）
+    @State private var results: [VaultNote] = []
+    @State private var searched = ""
     @State private var showingPicker = false
-    /// 展开着的文件夹
-    @State private var expanded: Set<String> = []
+    /// 「最近阅读」点过「查看全部」
+    @State private var showingAllRecent = false
     /// 回到前台时，把上次因为还没下载到本地而没取到别名的笔记再读一遍
     @Environment(\.scenePhase) private var scenePhase
 
-    /// 首页「最近阅读」最多列几篇
-    private static let recentLimit = 5
+    /// 「最近阅读」平时列几篇；点了「查看全部」再列这么多。顶上这两段按高度封顶（英雄行加两篇），文件树一定从首屏开始
+    private static let recentLimit = 2
+    private static let recentLimitExpanded = 8
 
     var body: some View {
         NavigationStack(path: $navigation.path) {
@@ -34,7 +38,7 @@ struct VaultView: View {
                         }
                     }
                 }
-                .searchable(text: $query, prompt: "搜索笔记名或文件夹")
+                .searchable(text: $query, prompt: "按笔记名或所在文件夹搜索")
                 .navigationDestination(for: ReaderStop.self) { stop in
                     ReaderView(note: stop.note, heading: stop.heading)
                 }
@@ -76,64 +80,67 @@ struct VaultView: View {
     }
 
     private var list: some View {
-        // 只算一遍：下面两处要用（列出来的行、没有结果时的说明）。每敲一个字都是把整库的路径筛一遍
-        let matches = matches
-        return List {
+        List {
             if query.isEmpty {
-                if !vault.recentNotes.isEmpty {
-                    Section("最近阅读") {
-                        // 只列最近几篇：读过的笔记多了，不能把文件树挤出第一屏
-                        ForEach(vault.recentNotes.prefix(Self.recentLimit)) { note in
-                            noteRow(note, showsProgress: true)
-                        }
-                    }
-                }
+                continueAndRecent
                 Section("全部笔记") {
-                    VaultTreeRows(entries: vault.tree, depth: 0, expanded: $expanded, open: open)
+                    VaultTreeRows(entries: vault.tree, depth: 0, expanded: vault.expanded,
+                                  toggle: { vault.setFolder($0, expanded: !vault.expanded.contains($0)) }, open: open)
                 }
             } else {
-                Section("搜索结果") {
-                    ForEach(matches) { note in
-                        noteRow(note, showsProgress: false)
+                Section {
+                    ForEach(results) { note in
+                        NoteRow(note: note, highlight: query) { open(note) }
                     }
+                } header: {
+                    Text("\(results.count) 个结果")
                 }
             }
         }
         .overlay {
-            if !query.isEmpty, matches.isEmpty {
+            // 等下一轮结果时先不报「没有结果」
+            if !query.isEmpty, results.isEmpty, searched == query {
                 ContentUnavailableView.search(text: query)
             }
         }
-    }
-
-    /// 一篇笔记：名字，下面是所在的文件夹；在读的带上进度
-    private func noteRow(_ note: VaultNote, showsProgress: Bool) -> some View {
-        Button { open(note) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(note.name)
-                        .foregroundStyle(Color.primary)
-                        .lineLimit(1)
-                    Text(note.folder ?? String(localized: "库根目录"))
-                        .font(.caption)
-                        .foregroundStyle(Color.secondary)
-                        .lineLimit(1)
-                }
-                Spacer()
-                if showsProgress, let fraction = ReaderProgress.Store.position(of: note.id, in: positionsRaw)?.fraction {
-                    Text("\(Int(fraction * 100))%")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(Color.secondary)
-                }
-            }
-            .padding(.vertical, 2)
-            .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .task(id: query) {
+            // 每敲一个字都是把整库的名字和文件夹筛一遍，大库上要零点几秒（PRODUCT.md 第 4 节）：停一下再搜。
+            // 等的这零点二秒里列表还是上一轮的结果，比空一下再出来稳
+            guard !query.isEmpty else { results = []; searched = ""; return }
+            try? await Task.sleep(for: .milliseconds(200))
+            guard !Task.isCancelled else { return }
+            results = VaultSearch.search(query, in: vault.notes)
+            searched = query
         }
     }
 
-    /// 输入的文字出现在路径里就算命中：笔记名和所在文件夹都能搜
-    private var matches: [VaultNote] {
-        vault.notes.filter { $0.path.localizedCaseInsensitiveContains(query) }
+    /// 顶上两段：「继续阅读」是最近一篇在读的笔记，没有在读的就不出这一段；「最近阅读」列最近读过的几篇，多了收成「查看全部」
+    @ViewBuilder private var continueAndRecent: some View {
+        let continuing = vault.continuingNote(positionsRaw: positionsRaw)
+        if let continuing, let entry = vault.recentEntries.first(where: { $0.note == continuing }) {
+            Section("继续阅读") {
+                ContinueRow(entry: entry, progress: progress(of: continuing) ?? 0) { open(continuing) }
+            }
+        }
+        let recent = vault.recentEntries.filter { $0.note != continuing }
+        if !recent.isEmpty {
+            Section("最近阅读") {
+                ForEach(showingAllRecent ? recent.prefix(Self.recentLimitExpanded) : recent.prefix(Self.recentLimit)) { entry in
+                    NoteRow(note: entry.note, progress: progress(of: entry.note), openedAt: entry.openedAt) { open(entry.note) }
+                }
+                if recent.count > Self.recentLimit {
+                    Button(showingAllRecent ? String(localized: "收起最近阅读") : String(localized: "查看全部（\(recent.count)）")) {
+                        withAnimation { showingAllRecent.toggle() }
+                    }
+                    .font(.footnote)
+                }
+            }
+        }
+    }
+
+    /// 这篇读到百分之几；没在读是 nil
+    private func progress(of note: VaultNote) -> Double? {
+        ReaderProgress.Store.position(of: note.id, in: positionsRaw)?.fraction
     }
 
     private func open(_ note: VaultNote) {

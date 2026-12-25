@@ -1,6 +1,6 @@
 #if DEBUG
 import Foundation
-import MarkReaderCore
+import ReaMDCore
 
 /// 调试用的启动参数，方便脚本化截图（`xcrun simctl launch` 后面直接跟参数）：
 /// - `-reamd.fixture <name>`：不经过书库，直接打开内置样稿

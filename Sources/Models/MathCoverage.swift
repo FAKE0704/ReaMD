@@ -1,6 +1,6 @@
 #if DEBUG
 import Foundation
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 import UIKit
 

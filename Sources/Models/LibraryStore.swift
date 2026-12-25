@@ -7,15 +7,15 @@ import UniformTypeIdentifiers
 /// 都在主线程上用。
 @Observable
 final class LibraryStore {
-    private static let key = "markreader.library.v1"
+    private static let key = "reamd.library.v1"
 
     var documents: [MarkdownDocument] = [] {
         didSet { persist() }
     }
 
     /// 示例文档的版本。改了 `SampleDocument` 就加一，已有的安装才会拿到新版。
-    private static let sampleVersion = 3
-    private static let seededKey = "markreader.seeded.v\(sampleVersion)"
+    private static let sampleVersion = 4
+    private static let seededKey = "reamd.seeded.v\(sampleVersion)"
     private static let sampleName = String(localized: "欢迎使用 ReaMD")
 
     /// 加进书库、重新指定的文件选择器里能选的类型
@@ -27,6 +27,7 @@ final class LibraryStore {
     private var accessedByUs: Set<Data> = []
 
     init() {
+        StorageKeys.migrateOldNames()
         if let data = UserDefaults.standard.data(forKey: Self.key),
            let docs = try? JSONDecoder().decode([MarkdownDocument].self, from: data) {
             documents = docs

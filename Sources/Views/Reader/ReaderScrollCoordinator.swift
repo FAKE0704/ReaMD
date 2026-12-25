@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 滚动协调：大纲、搜索、页内链接、进度恢复都把目标交给它，
@@ -17,6 +17,8 @@ final class ReaderScrollCoordinator {
     var offset: CGFloat = 0
     var contentHeight: CGFloat = 0
     var viewportHeight: CGFloat = 0
+    /// 文档自己的一级标题在正文坐标里的下沿（见 `OwnTitleFrame`）；没有、还没量出来是 0。导航栏的标题看它
+    var ownTitleBottom: CGFloat = 0
 
     enum Request: Equatable {
         /// 滚到某个块

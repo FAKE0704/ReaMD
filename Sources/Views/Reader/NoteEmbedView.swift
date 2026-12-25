@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 嵌入的笔记 `![[另一篇笔记]]`：在正文里展开显示那篇笔记的内容，顶上标着来源名。

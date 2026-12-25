@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 阅读页里各块的位置：每块在正文坐标里占的那一块。正文坐标的原点就是滚动距离为 0 的地方，

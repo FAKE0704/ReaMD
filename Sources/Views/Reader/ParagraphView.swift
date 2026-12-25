@@ -1,4 +1,4 @@
-import MarkReaderCore
+import ReaMDCore
 import SwiftUI
 
 /// 段落：只有文字就是一段 Text；带图片、嵌入时按原顺序竖排，

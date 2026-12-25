@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// 信息头里的 tags：一行行排开的标签胶囊。点开看同标签的笔记是以后的事，现在只是标出来。
+/// 信息头里的 tags：一行行排开的 `#标签`，次要色的纯文字。点开看同标签的笔记是以后的事——
+/// 原来排成胶囊，看着像能点的按钮却点不动（12-23 前端评审），改成纯文字。
 struct TagRow: View {
     let tags: [String]
     let style: ReaderStyle
@@ -11,9 +12,7 @@ struct TagRow: View {
                 Text("#\(tag)")
                     .font(.caption)
                     .foregroundStyle(style.theme.secondary)
-                    .padding(.horizontal, 9)
-                    .padding(.vertical, 4)
-                    .background(Capsule().fill(style.theme.secondary.opacity(0.12)))
+                    .padding(.vertical, 2)
             }
         }
         .accessibilityElement(children: .ignore)

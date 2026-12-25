@@ -1,9 +1,9 @@
-MarkReader App License (source-available)
+ReaMD App License (source-available)
 
-Copyright (c) 2026 the MarkReader author.
+Copyright (c) 2026 the ReaMD author.
 
 The SwiftUI application source code in this repository (everything outside
-Packages/MarkReaderCore, which is MIT-licensed — see LICENSE-CORE) is made
+Packages/ReaMDCore, which is MIT-licensed — see LICENSE-CORE) is made
 publicly viewable for transparency, learning, and audit purposes.
 
 You MAY:
@@ -18,5 +18,5 @@ You MAY NOT:
 Commercial licensing and the official App Store distribution remain the
 exclusive right of the author. For licensing inquiries: 1519811501@qq.com
 
-Note: Packages/MarkReaderCore is separately licensed under the MIT License
+Note: Packages/ReaMDCore is separately licensed under the MIT License
 (see LICENSE-CORE) and is exempt from all restrictions above.
